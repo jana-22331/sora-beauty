@@ -103,7 +103,7 @@
     .btn-danger { background: #F9E6E6; color: var(--busy); }
     .actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 11px; }
 
-    .chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+    .chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 4px; }
     .chip {
       background: var(--card); border: 1px solid var(--border); color: var(--muted);
       padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
@@ -144,8 +144,8 @@
   <div id="notifBackdrop" class="drawer-backdrop" onclick="if(event.target===this)toggleDrawer(false)">
     <div class="drawer">
       <div class="row" style="margin-bottom:12px;">
-        <h3 style="margin:0;">الإشعارات</h3>
-        <button class="btn btn-soft" onclick="clearNotifs()">مسح</button>
+        <h3 id="drawerTitle" style="margin:0;">الإشعارات</h3>
+        <button id="clearNotifsBtn" class="btn btn-soft" onclick="clearNotifs()">مسح</button>
       </div>
       <div id="drawerList"></div>
     </div>
@@ -156,7 +156,7 @@
       <img class="brand-logo" src="./sora-logo.png" alt="SORA" />
       <div>
         <div class="brand-title">SORA BEAUTY</div>
-        <div class="brand-sub">سورا بيوتي • إدارة العمليات والدوام</div>
+        <div id="brandSub" class="brand-sub">سورا بيوتي • إدارة العمليات والدوام</div>
       </div>
     </div>
     <div class="header-actions">
@@ -229,6 +229,11 @@
     const L = {
       ar: {
         dir: 'rtl',
+        brandSub: 'سورا بيوتي • إدارة العمليات والدوام',
+        logout: 'خروج',
+        notifications: 'الإشعارات',
+        clear: 'مسح',
+        noNotifs: 'لا توجد إشعارات',
         loginTitle: 'تسجيل الدخول للنظام',
         signupTitle: 'طلب انضمام للنظام',
         roleStaff: 'موظفة (أخصائية)',
@@ -242,22 +247,61 @@
         pendingDesc: 'تم إرسال طلب انضمامك للإدارة. سيفتح التطبيق تلقائياً فور الضغط على "سماح".',
         rejectedTitle: 'تم رفض طلب الدخول',
         rejectedDesc: 'يرجى التواصل مع إدارة SORA BEAUTY.',
+        pendingBanner: (n) => `🔔 يوجد ${n} طلب انضمام بانتظار موافقتك`,
+        review: 'مراجعة',
         tabs: {
           owner: [['dashboard', 'اللوحة'], ['schedule', 'المواعيد'], ['archives', 'الأرشيف'], ['approvals', 'الطلبات'], ['shortages', 'النواقص']],
           management: [['schedule', 'المواعيد'], ['archives', 'الأرشيف'], ['approvals', 'الطلبات'], ['shortages', 'النواقص']],
           staff: [['schedule', 'مواعيدي'], ['stats', 'إنجازاتي والأوفر تايم'], ['shortages', 'نواقص قسمي']]
         },
         status: { pending: 'بانتظار البدء', in_progress: 'جارية الآن', completed: 'مكتملة' },
+        all: 'الكل',
+        searchBookings: 'بحث باسم الزبونة أو الخدمة...',
+        noBookings: 'لا توجد مواعيد مطابقة',
         ack: 'اطلاع', start: 'بدأت الخدمة', finish: 'إنهاء الخدمة',
         breakStart: 'بدء البريك', breakEnd: 'إنهاء البريك',
+        onBreakNow: 'في بريك الآن',
         addBooking: 'إضافة موعد جديد', addShortage: 'إضافة نقص للقسم',
         client: 'اسم الزبونة', service: 'الخدمة', item: 'اسم المنتج', qty: 'الكمية',
         allowStaff: 'سماح (موظفة)', allowMgmt: 'سماح (إدارة)', reject: 'رفض',
         noPending: 'لا توجد طلبات انضمام جديدة حالياً',
-        urgent: 'عاجل', normal: 'عادي', bought: 'تم التوفير', open: 'جديد'
+        urgent: 'عاجل', normal: 'عادي', bought: 'تم التوفير', open: 'جديد',
+        kpiTodayDone: 'إنجازات اليوم', kpiTotalSub: (n) => `الكلي: ${n} خدمة`,
+        kpiTodayBreak: 'بريك اليوم', kpiActiveBreakSub: (n) => `في بريك الآن: ${n}`,
+        kpiTodayOT: 'أوفر تايم اليوم', kpiTotalOTSub: (s) => `المجموع الكلي: ${s}`,
+        kpiReports: 'التقارير المحفوظة', kpiResetSub: 'يتجدد تلقائياً 12:00 ص',
+        shiftEndLabel: 'نهاية الشفت لحساب الأوفر تايم تلقائياً', save: 'حفظ',
+        manualOTTitle: 'إضافة أوفر تايم يدوي لموظفة', minsPlaceholder: 'الدقائق',
+        reasonPlaceholder: 'السبب (اختياري)', recordOT: 'تسجيل الأوفر تايم',
+        manualTag: 'يدوي',
+        todayLbl: 'اليوم', totalLbl: 'الكلي', breakLbl: 'بريك', otLbl: 'أوفر تايم',
+        archiveSearchTitle: 'بحث في تقارير الإنجازات بالتاريخ',
+        savedDaysOption: (n) => `الأيام المحفوظة (${n})`,
+        reportDate: 'تاريخ التقرير', totalBreak: 'مجموع البريك', totalOT: 'مجموع الأوفر تايم',
+        noArchiveForDate: 'لا يوجد تقرير محفوظ لهذا التاريخ بعد. يتم حفظ التقرير تلقائياً عند الساعة 12:00 منتصف الليل.',
+        todayDoneLbl: 'إنجاز اليوم', todayBreakLbl: 'بريك اليوم', todayOTLbl: 'أوفر تايم اليوم',
+        resetMidnightSub: 'يتصفر 12:00 ص',
+        breakLogTitle: 'سجل بريك اليوم', noBreakLog: 'لا يوجد سجل بريك اليوم',
+        otLogTitle: 'سجل أوفر تايم اليوم', noOTLog: 'لا يوجد أوفر تايم مسجّل اليوم',
+        minsUnit: (m) => `${m} دقيقة`,
+        hrShort: 'س', minShort: 'د',
+        toastApproved: 'تم السماح بالدخول',
+        toastShiftSaved: (h) => `تم تحديث نهاية الشفت إلى ${h}:00`,
+        toastBookingSent: 'تم إرسال الموعد والإشعار',
+        toastBreakStart: 'بدأ البريك — يتم الحساب الآن',
+        toastBreakEnd: (m) => `انتهى البريك (+${m} دقيقة)`,
+        toastOTAdded: (m) => `تمت إضافة ${m} دقيقة أوفر تايم`,
+        toastDayArchived: (d) => `تم إرسال وحفظ تقرير ${d} للإدارة وتصفير عدادات اليوم`,
+        notifNewBooking: (time, client, service) => `موعد جديد ${time} - ${client} (${service})`,
+        notifReport: (date, done, brk, ot) => `📊 تقرير إنجازات يوم ${date}: ${done} خدمة، بريك ${brk}، أوفر تايم ${ot}`
       },
       en: {
         dir: 'ltr',
+        brandSub: 'SORA BEAUTY • Operations & Shift Hub',
+        logout: 'Logout',
+        notifications: 'Notifications',
+        clear: 'Clear',
+        noNotifs: 'No notifications',
         loginTitle: 'Staff & Admin Sign In',
         signupTitle: 'Request Access',
         roleStaff: 'Staff Specialist',
@@ -271,27 +315,62 @@
         pendingDesc: 'Your access request was sent to management. The app will unlock automatically once approved.',
         rejectedTitle: 'Access Denied',
         rejectedDesc: 'Please contact SORA BEAUTY management.',
+        pendingBanner: (n) => `🔔 ${n} access request(s) waiting for approval`,
+        review: 'Review',
         tabs: {
           owner: [['dashboard', 'Dashboard'], ['schedule', 'Bookings'], ['archives', 'Archives'], ['approvals', 'Approvals'], ['shortages', 'Shortages']],
           management: [['schedule', 'Bookings'], ['archives', 'Archives'], ['approvals', 'Approvals'], ['shortages', 'Shortages']],
           staff: [['schedule', 'My Day'], ['stats', 'Achievements & OT'], ['shortages', 'Dept Needs']]
         },
         status: { pending: 'Pending', in_progress: 'In Service', completed: 'Completed' },
+        all: 'All',
+        searchBookings: 'Search client or service...',
+        noBookings: 'No matching bookings',
         ack: 'Ack', start: 'Start', finish: 'Complete',
         breakStart: 'Start Break', breakEnd: 'End Break',
+        onBreakNow: 'On break now',
         addBooking: 'Add New Booking', addShortage: 'Report Shortage',
         client: 'Client Name', service: 'Service', item: 'Product Name', qty: 'Qty',
         allowStaff: 'Allow (Staff)', allowMgmt: 'Allow (Management)', reject: 'Reject',
         noPending: 'No pending access requests',
-        urgent: 'Urgent', normal: 'Normal', bought: 'Restocked', open: 'Open'
+        urgent: 'Urgent', normal: 'Normal', bought: 'Restocked', open: 'Open',
+        kpiTodayDone: 'Today Completed', kpiTotalSub: (n) => `Total: ${n} services`,
+        kpiTodayBreak: 'Today Break', kpiActiveBreakSub: (n) => `On break now: ${n}`,
+        kpiTodayOT: 'Today Overtime', kpiTotalOTSub: (s) => `Grand total: ${s}`,
+        kpiReports: 'Saved Reports', kpiResetSub: 'Auto-resets at 12:00 AM',
+        shiftEndLabel: 'Shift end time for automatic overtime', save: 'Save',
+        manualOTTitle: 'Add manual overtime for staff', minsPlaceholder: 'Minutes',
+        reasonPlaceholder: 'Reason (optional)', recordOT: 'Record Overtime',
+        manualTag: 'Manual',
+        todayLbl: 'Today', totalLbl: 'Total', breakLbl: 'Break', otLbl: 'OT',
+        archiveSearchTitle: 'Search achievement reports by date',
+        savedDaysOption: (n) => `Saved days (${n})`,
+        reportDate: 'Report Date', totalBreak: 'Total Break', totalOT: 'Total Overtime',
+        noArchiveForDate: 'No report saved for this date yet. Reports are archived automatically at 12:00 AM.',
+        todayDoneLbl: 'Today Done', todayBreakLbl: 'Today Break', todayOTLbl: 'Today OT',
+        resetMidnightSub: 'Resets at 12:00 AM',
+        breakLogTitle: "Today's Break Log", noBreakLog: 'No breaks logged today',
+        otLogTitle: "Today's Overtime Log", noOTLog: 'No overtime logged today',
+        minsUnit: (m) => `${m} mins`,
+        hrShort: 'h', minShort: 'm',
+        toastApproved: 'Access granted',
+        toastShiftSaved: (h) => `Shift end updated to ${h}:00`,
+        toastBookingSent: 'Booking & notification sent',
+        toastBreakStart: 'Break started — timer running',
+        toastBreakEnd: (m) => `Break ended (+${m} mins)`,
+        toastOTAdded: (m) => `Added ${m} overtime mins`,
+        toastDayArchived: (d) => `Archived ${d} report to management & reset daily counters`,
+        notifNewBooking: (time, client, service) => `New booking ${time} - ${client} (${service})`,
+        notifReport: (date, done, brk, ot) => `📊 Daily report ${date}: ${done} completed, break ${brk}, OT ${ot}`
       }
     };
 
     const fmtMins = (mins = 0) => {
+      const t = L[state.lang];
       const m = Math.max(0, Math.round(mins));
       const h = Math.floor(m / 60);
       const rem = m % 60;
-      return h > 0 ? `${h}س ${rem}د` : `${rem}د`;
+      return h > 0 ? `${h}${t.hrShort} ${rem}${t.minShort}` : `${rem}${t.minShort}`;
     };
 
     const getLiveBreakMins = (u) => {
@@ -373,8 +452,8 @@
         const reportNotif = {
           id: Date.now(),
           targetRole: 'management',
-          textAr: `📊 تقرير إنجازات يوم ${prevKey}: ${totalCompleted} خدمة، بريك ${fmtMins(totalBreakMins)}، أوفر تايم ${fmtMins(totalOvertimeMins)}`,
-          textEn: `📊 Daily report ${prevKey}: ${totalCompleted} completed, break ${fmtMins(totalBreakMins)}, OT ${fmtMins(totalOvertimeMins)}`,
+          textAr: L.ar.notifReport(prevKey, totalCompleted, fmtMins(totalBreakMins), fmtMins(totalOvertimeMins)),
+          textEn: L.en.notifReport(prevKey, totalCompleted, fmtMins(totalBreakMins), fmtMins(totalOvertimeMins)),
           read: false
         };
 
@@ -385,7 +464,7 @@
         });
 
         state.selectedArchiveDate = prevKey;
-        toast(`تم إرسال وحفظ تقرير ${prevKey} للإدارة وتصفير عدادات اليوم`);
+        toast(L[state.lang].toastDayArchived(prevKey));
       } catch (e) {
         console.error(e);
       } finally {
@@ -436,7 +515,7 @@
         role,
         dept: role === 'staff' ? 'nails' : 'management'
       });
-      toast(state.lang === 'ar' ? 'تم السماح بالدخول' : 'Access granted');
+      toast(L[state.lang].toastApproved);
     };
     window.rejectUser = async (uid) => {
       await updateDoc(doc(db, 'users', uid), { status: 'rejected' });
@@ -450,7 +529,7 @@
       e.preventDefault();
       const hour = Number(new FormData(e.target).get('shiftEndHour'));
       await updateSalonData({ shiftEndHour: hour });
-      toast(`تم تحديث نهاية الشفت إلى ${hour}:00`);
+      toast(L[state.lang].toastShiftSaved(hour));
     };
 
     window.addBooking = async (e) => {
@@ -467,13 +546,13 @@
       ];
       const notifications = [{
         id: Date.now() + 1, targetUid: staffUid,
-        textAr: `موعد جديد ${time} - ${client} (${service})`,
-        textEn: `New booking ${time} - ${client} (${service})`,
+        textAr: L.ar.notifNewBooking(time, client, service),
+        textEn: L.en.notifNewBooking(time, client, service),
         read: false
       }, ...state.salon.notifications];
       await updateSalonData({ appointments, notifications });
       e.target.reset();
-      toast('تم إرسال الموعد والإشعار');
+      toast(L[state.lang].toastBookingSent);
     };
 
     window.setApptState = async (id, action) => {
@@ -503,7 +582,7 @@
         const st = state.usersList.find(u => u.uid === targetUid);
         if (st) {
           const otLog = overtimeInc > 0
-            ? [{ id: Date.now(), label: apptLabel, mins: overtimeInc, at: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }) }]
+            ? [{ id: Date.now(), label: apptLabel, mins: overtimeInc, at: new Date().toLocaleTimeString(state.lang === 'ar' ? 'ar-SA' : 'en-US', { hour: '2-digit', minute: '2-digit' }) }]
             : [];
           await updateDoc(doc(db, 'users', targetUid), {
             todayCompleted: (st.todayCompleted || 0) + 1,
@@ -522,17 +601,17 @@
       const now = Date.now();
       if (!u.onBreak) {
         await updateDoc(doc(db, 'users', uid), { onBreak: true, breakStartedAt: now });
-        toast('بدأ البريك — يتم الحساب الآن');
+        toast(L[state.lang].toastBreakStart);
       } else {
         const mins = u.breakStartedAt ? Math.max(1, Math.round((now - u.breakStartedAt) / 60000)) : 0;
-        const log = [{ id: now, mins, at: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }) }];
+        const log = [{ id: now, mins, at: new Date().toLocaleTimeString(state.lang === 'ar' ? 'ar-SA' : 'en-US', { hour: '2-digit', minute: '2-digit' }) }];
         await updateDoc(doc(db, 'users', uid), {
           onBreak: false,
           breakStartedAt: null,
           todayBreakMins: (u.todayBreakMins || 0) + mins,
           todayBreakLogs: [...log, ...(u.todayBreakLogs || [])]
         });
-        toast(`انتهى البريك (+${mins} دقيقة)`);
+        toast(L[state.lang].toastBreakEnd(mins));
       }
     };
 
@@ -541,16 +620,16 @@
       const fd = new FormData(e.target);
       const uid = fd.get('staffUid');
       const mins = Math.max(1, Number(fd.get('mins')));
-      const note = fd.get('note').trim() || 'تمديد دوام';
+      const note = fd.get('note').trim() || L[state.lang].manualTag;
       const u = state.usersList.find(x => x.uid === uid);
       if (!u) return;
       await updateDoc(doc(db, 'users', uid), {
         todayOvertimeMins: (u.todayOvertimeMins || 0) + mins,
         totalOvertimeMins: (u.totalOvertimeMins || 0) + mins,
-        todayOvertimeLogs: [{ id: Date.now(), label: note, mins, at: 'يدوي' }, ...(u.todayOvertimeLogs || [])]
+        todayOvertimeLogs: [{ id: Date.now(), label: note, mins, at: L[state.lang].manualTag }, ...(u.todayOvertimeLogs || [])]
       });
       e.target.reset();
-      toast(`تمت إضافة ${mins} دقيقة أوفر تايم`);
+      toast(L[state.lang].toastOTAdded(mins));
     };
 
     window.addShortage = async (e) => {
@@ -570,14 +649,17 @@
     };
 
     window.toggleDrawer = (open) => {
+      const t = L[state.lang];
       document.getElementById('notifBackdrop').style.display = open ? 'flex' : 'none';
+      document.getElementById('drawerTitle').textContent = t.notifications;
+      document.getElementById('clearNotifsBtn').textContent = t.clear;
       const list = document.getElementById('drawerList');
       const visibleNotifs = (state.salon.notifications || []).filter(n =>
         !n.targetRole || state.profile?.role !== 'staff'
       );
       list.innerHTML = visibleNotifs.length
         ? visibleNotifs.map(n => `<div class="card">${state.lang === 'ar' ? n.textAr : n.textEn}</div>`).join('')
-        : `<div class="card">لا توجد إشعارات</div>`;
+        : `<div class="card">${t.noNotifs}</div>`;
     };
     window.clearNotifs = () => updateSalonData({ notifications: [] });
 
@@ -651,6 +733,10 @@
       const t = L[state.lang];
       document.documentElement.lang = state.lang;
       document.documentElement.dir = t.dir;
+      document.getElementById('brandSub').textContent = t.brandSub;
+      document.getElementById('logoutBtn').textContent = t.logout;
+      document.getElementById('drawerTitle').textContent = t.notifications;
+      document.getElementById('clearNotifsBtn').textContent = t.clear;
 
       const appEl = document.getElementById('app');
       const navEl = document.getElementById('bottomNav');
@@ -723,8 +809,8 @@
       if (role !== 'staff' && pendingUsers.length > 0 && state.tab !== 'approvals') {
         html += `
           <div class="card row" style="border-color:var(--gold);background:var(--gold-soft);">
-            <strong>🔔 يوجد ${pendingUsers.length} طلب انضمام بانتظار موافقتك</strong>
-            <button class="btn btn-sage" onclick="setTab('approvals')">مراجعة</button>
+            <strong>${t.pendingBanner(pendingUsers.length)}</strong>
+            <button class="btn btn-sage" onclick="setTab('approvals')">${t.review}</button>
           </div>
         `;
       }
@@ -739,44 +825,44 @@
 
         html += `
           <div class="kpi-grid">
-            <div class="kpi"><div class="kpi-label">إنجازات اليوم</div><div class="kpi-val">${todayDone}</div><div class="kpi-sub">الكلي: ${totalDone} خدمة</div></div>
-            <div class="kpi"><div class="kpi-label">بريك اليوم</div><div class="kpi-val">${fmtMins(todayBreak)}</div><div class="kpi-sub">في بريك الآن: ${activeBreaks}</div></div>
-            <div class="kpi"><div class="kpi-label">أوفر تايم اليوم</div><div class="kpi-val">${fmtMins(todayOT)}</div><div class="kpi-sub">المجموع الكلي: ${fmtMins(totalOT)}</div></div>
-            <div class="kpi"><div class="kpi-label">التقارير المحفوظة</div><div class="kpi-val">${state.dailyReports.length}</div><div class="kpi-sub">يتجدد تلقائياً 12:00 ص</div></div>
+            <div class="kpi"><div class="kpi-label">${t.kpiTodayDone}</div><div class="kpi-val">${todayDone}</div><div class="kpi-sub">${t.kpiTotalSub(totalDone)}</div></div>
+            <div class="kpi"><div class="kpi-label">${t.kpiTodayBreak}</div><div class="kpi-val">${fmtMins(todayBreak)}</div><div class="kpi-sub">${t.kpiActiveBreakSub(activeBreaks)}</div></div>
+            <div class="kpi"><div class="kpi-label">${t.kpiTodayOT}</div><div class="kpi-val">${fmtMins(todayOT)}</div><div class="kpi-sub">${t.kpiTotalOTSub(fmtMins(totalOT))}</div></div>
+            <div class="kpi"><div class="kpi-label">${t.kpiReports}</div><div class="kpi-val">${state.dailyReports.length}</div><div class="kpi-sub">${t.kpiResetSub}</div></div>
           </div>
 
           <form class="card row" onsubmit="saveShiftEnd(event)">
-            <div><strong>نهاية الشفت لحساب الأوفر تايم تلقائياً</strong></div>
+            <div><strong>${t.shiftEndLabel}</strong></div>
             <div style="display:flex;gap:8px;align-items:center;">
               <select class="form-select" name="shiftEndHour" style="width:120px;">
                 ${[19,20,21,22,23].map(h => `<option value="${h}" ${(state.salon.shiftEndHour||21)===h?'selected':''}>${h}:00</option>`).join('')}
               </select>
-              <button class="btn btn-gold" type="submit">حفظ</button>
+              <button class="btn btn-gold" type="submit">${t.save}</button>
             </div>
           </form>
 
           <form class="card" onsubmit="addManualOvertime(event)">
-            <div style="font-weight:800;margin-bottom:10px;">إضافة أوفر تايم يدوي لموظفة</div>
+            <div style="font-weight:800;margin-bottom:10px;">${t.manualOTTitle}</div>
             <div class="grid-3">
               <select class="form-select" name="staffUid" required>
                 ${approvedStaff.map(u => `<option value="${u.uid}">${u.name}</option>`).join('')}
               </select>
-              <input type="number" name="mins" min="1" placeholder="الدقائق" required />
-              <input name="note" placeholder="السبب (اختياري)" />
+              <input type="number" name="mins" min="1" placeholder="${t.minsPlaceholder}" required />
+              <input name="note" placeholder="${t.reasonPlaceholder}" />
             </div>
-            <button class="btn btn-sage" style="width:100%;margin-top:10px;" type="submit">تسجيل الأوفر تايم</button>
+            <button class="btn btn-sage" style="width:100%;margin-top:10px;" type="submit">${t.recordOT}</button>
           </form>
         ` + approvedStaff.map(u => `
           <div class="card row">
             <div>
               <strong>${u.name}</strong>
               <span class="tag">${t[u.dept] || u.dept}</span>
-              ${u.onBreak ? `<span class="tag break-on">في بريك الآن</span>` : ''}
+              ${u.onBreak ? `<span class="tag break-on">${t.onBreakNow}</span>` : ''}
             </div>
             <div style="font-size:13px;">
-              اليوم: <b>${u.todayCompleted || 0}</b> (الكلي: <b>${u.totalCompleted ?? u.todayCompleted ?? 0}</b>) |
-              بريك: <b>${fmtMins(getLiveBreakMins(u))}</b> |
-              أوفر تايم: <b>${fmtMins(u.todayOvertimeMins || 0)}</b> (الكلي: <b>${fmtMins(u.totalOvertimeMins ?? u.todayOvertimeMins ?? 0)}</b>)
+              ${t.todayLbl}: <b>${u.todayCompleted || 0}</b> (${t.totalLbl}: <b>${u.totalCompleted ?? u.todayCompleted ?? 0}</b>) |
+              ${t.breakLbl}: <b>${fmtMins(getLiveBreakMins(u))}</b> |
+              ${t.otLbl}: <b>${fmtMins(u.todayOvertimeMins || 0)}</b> (${t.totalLbl}: <b>${fmtMins(u.totalOvertimeMins ?? u.todayOvertimeMins ?? 0)}</b>)
             </div>
           </div>
         `).join('');
@@ -789,11 +875,11 @@
 
         html += `
           <div class="card">
-            <div style="font-weight:800;margin-bottom:8px;">بحث في تقارير الإنجازات بالتاريخ</div>
+            <div style="font-weight:800;margin-bottom:8px;">${t.archiveSearchTitle}</div>
             <div class="grid-2">
               <input type="date" value="${activeDate}" onchange="setArchiveDate(this.value)" />
               <select class="form-select" onchange="setArchiveDate(this.value)">
-                <option value="">الأيام المحفوظة (${dates.length})</option>
+                <option value="">${t.savedDaysOption(dates.length)}</option>
                 ${dates.map(d => `<option value="${d}" ${d===activeDate?'selected':''}>${d}</option>`).join('')}
               </select>
             </div>
@@ -803,25 +889,25 @@
         if (selectedReport) {
           html += `
             <div class="kpi-grid">
-              <div class="kpi"><div class="kpi-label">تاريخ التقرير</div><div class="kpi-val" style="font-size:18px;">${selectedReport.date}</div></div>
-              <div class="kpi"><div class="kpi-label">إنجازات اليوم</div><div class="kpi-val">${selectedReport.totalCompleted || 0}</div></div>
-              <div class="kpi"><div class="kpi-label">مجموع البريك</div><div class="kpi-val">${fmtMins(selectedReport.totalBreakMins || 0)}</div></div>
-              <div class="kpi"><div class="kpi-label">مجموع الأوفر تايم</div><div class="kpi-val">${fmtMins(selectedReport.totalOvertimeMins || 0)}</div></div>
+              <div class="kpi"><div class="kpi-label">${t.reportDate}</div><div class="kpi-val" style="font-size:18px;">${selectedReport.date}</div></div>
+              <div class="kpi"><div class="kpi-label">${t.kpiTodayDone}</div><div class="kpi-val">${selectedReport.totalCompleted || 0}</div></div>
+              <div class="kpi"><div class="kpi-label">${t.totalBreak}</div><div class="kpi-val">${fmtMins(selectedReport.totalBreakMins || 0)}</div></div>
+              <div class="kpi"><div class="kpi-label">${t.totalOT}</div><div class="kpi-val">${fmtMins(selectedReport.totalOvertimeMins || 0)}</div></div>
             </div>
           ` + (selectedReport.staff || []).map(s => `
             <div class="card">
               <div class="row">
                 <div><strong>${s.name}</strong> <span class="tag">${t[s.dept] || s.dept}</span></div>
                 <div style="font-size:13px;">
-                  إنجاز: <b>${s.completed || 0}</b> |
-                  بريك: <b>${fmtMins(s.breakMins || 0)}</b> |
-                  أوفر تايم: <b>${fmtMins(s.overtimeMins || 0)}</b>
+                  ${t.todayDoneLbl}: <b>${s.completed || 0}</b> |
+                  ${t.breakLbl}: <b>${fmtMins(s.breakMins || 0)}</b> |
+                  ${t.otLbl}: <b>${fmtMins(s.overtimeMins || 0)}</b>
                 </div>
               </div>
             </div>
           `).join('');
         } else {
-          html += `<div class="card" style="color:var(--muted);">لا يوجد تقرير محفوظ لهذا التاريخ بعد. يتم حفظ التقرير تلقائياً عند الساعة 12:00 منتصف الليل.</div>`;
+          html += `<div class="card" style="color:var(--muted);">${t.noArchiveForDate}</div>`;
         }
       }
 
@@ -872,9 +958,9 @@
               <div>
                 <strong>${state.profile.name}</strong> <span class="tag">${t[state.profile.dept] || ''}</span>
                 <div style="font-size:12px;color:var(--muted);margin-top:4px;">
-                  إنجاز اليوم: <b>${state.profile.todayCompleted || 0}</b> |
-                  بريك اليوم: <b>${fmtMins(liveBreak)}</b> |
-                  أوفر تايم اليوم: <b>${fmtMins(state.profile.todayOvertimeMins || 0)}</b>
+                  ${t.todayDoneLbl}: <b>${state.profile.todayCompleted || 0}</b> |
+                  ${t.todayBreakLbl}: <b>${fmtMins(liveBreak)}</b> |
+                  ${t.todayOTLbl}: <b>${fmtMins(state.profile.todayOvertimeMins || 0)}</b>
                 </div>
               </div>
               <button class="btn btn-gold" onclick="toggleBreak('${state.user.uid}')">
@@ -886,11 +972,11 @@
 
         html += `
           <div class="card" style="padding:12px;">
-            <input placeholder="بحث باسم الزبونة أو الخدمة..." value="${state.searchQuery}" oninput="setSearch(this.value)" style="margin-bottom:9px;" />
+            <input placeholder="${t.searchBookings}" value="${state.searchQuery}" oninput="setSearch(this.value)" style="margin-bottom:9px;" />
             <div class="chips">
               ${['all','pending','in_progress','completed'].map(s => `
                 <button class="chip ${state.filterStatus===s?'active':''}" onclick="setFilterStatus('${s}')">
-                  ${s==='all'?'الكل':t.status[s]}
+                  ${s==='all'?t.all:t.status[s]}
                 </button>
               `).join('')}
             </div>
@@ -923,7 +1009,7 @@
               ` : ''}
             </div>
           `;
-        }).join('') || `<div class="card" style="color:var(--muted);">لا توجد مواعيد مطابقة</div>`;
+        }).join('') || `<div class="card" style="color:var(--muted);">${t.noBookings}</div>`;
       }
 
       if (state.tab === 'stats' && role === 'staff') {
@@ -932,17 +1018,17 @@
         const otLogs = state.profile.todayOvertimeLogs || [];
         html += `
           <div class="kpi-grid">
-            <div class="kpi"><div class="kpi-label">إنجازات اليوم</div><div class="kpi-val">${state.profile.todayCompleted || 0}</div><div class="kpi-sub">المجموع الكلي: ${state.profile.totalCompleted ?? state.profile.todayCompleted ?? 0}</div></div>
-            <div class="kpi"><div class="kpi-label">بريك اليوم</div><div class="kpi-val">${fmtMins(liveBreak)}</div><div class="kpi-sub">يتصفر 12:00 ص</div></div>
-            <div class="kpi"><div class="kpi-label">أوفر تايم اليوم</div><div class="kpi-val">${fmtMins(state.profile.todayOvertimeMins || 0)}</div><div class="kpi-sub">المجموع الكلي: ${fmtMins(state.profile.totalOvertimeMins ?? state.profile.todayOvertimeMins ?? 0)}</div></div>
+            <div class="kpi"><div class="kpi-label">${t.kpiTodayDone}</div><div class="kpi-val">${state.profile.todayCompleted || 0}</div><div class="kpi-sub">${t.kpiTotalSub(state.profile.totalCompleted ?? state.profile.todayCompleted ?? 0)}</div></div>
+            <div class="kpi"><div class="kpi-label">${t.kpiTodayBreak}</div><div class="kpi-val">${fmtMins(liveBreak)}</div><div class="kpi-sub">${t.resetMidnightSub}</div></div>
+            <div class="kpi"><div class="kpi-label">${t.kpiTodayOT}</div><div class="kpi-val">${fmtMins(state.profile.todayOvertimeMins || 0)}</div><div class="kpi-sub">${t.kpiTotalOTSub(fmtMins(state.profile.totalOvertimeMins ?? state.profile.todayOvertimeMins ?? 0))}</div></div>
           </div>
           <div class="card">
-            <strong>سجل بريك اليوم</strong>
-            ${breakLogs.length ? breakLogs.map(b => `<div style="font-size:13px;margin-top:6px;">• ${b.at} — ${b.mins} دقيقة</div>`).join('') : `<div style="font-size:13px;color:var(--muted);margin-top:6px;">لا يوجد سجل بريك اليوم</div>`}
+            <strong>${t.breakLogTitle}</strong>
+            ${breakLogs.length ? breakLogs.map(b => `<div style="font-size:13px;margin-top:6px;">• ${b.at} — ${t.minsUnit(b.mins)}</div>`).join('') : `<div style="font-size:13px;color:var(--muted);margin-top:6px;">${t.noBreakLog}</div>`}
           </div>
           <div class="card">
-            <strong>سجل أوفر تايم اليوم</strong>
-            ${otLogs.length ? otLogs.map(o => `<div style="font-size:13px;margin-top:6px;">• ${o.at} — ${o.label} (+${o.mins} د)</div>`).join('') : `<div style="font-size:13px;color:var(--muted);margin-top:6px;">لا يوجد أوفر تايم مسجّل اليوم</div>`}
+            <strong>${t.otLogTitle}</strong>
+            ${otLogs.length ? otLogs.map(o => `<div style="font-size:13px;margin-top:6px;">• ${o.at} — ${o.label} (+${t.minShort ? `${o.mins} ${t.minShort}` : o.mins})</div>`).join('') : `<div style="font-size:13px;color:var(--muted);margin-top:6px;">${t.noOTLog}</div>`}
           </div>
         `;
       }
