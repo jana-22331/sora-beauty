@@ -177,7 +177,7 @@
       appId: "1:430153145803:web:622e56487c27880669ea4e"
     };
 
-    // ⚠️ ضعي إيميلك كأونر (يتم تفعيله تلقائياً كـ Owner بدون انتظار)
+    // ⚠️ تأكدي من مطابقة إيميل الأونر مع قواعد Firestore
     const OWNER_EMAIL = "duljana258@gmail.com".toLowerCase();
 
     const app = initializeApp(firebaseConfig);
@@ -188,7 +188,7 @@
     let state = {
       lang: 'ar',
       authMode: 'login', // login | signup
-      signupRole: 'staff', // staff | management
+      signupRole: 'management', // management | staff
       user: null,
       profile: null,
       tab: 'schedule',
@@ -276,7 +276,7 @@
       render();
     };
     window.setSignupRole = (role) => {
-      state.signupRole = role === 'management' ? 'management' : 'staff';
+      state.signupRole = role === 'staff' ? 'staff' : 'management';
       render();
     };
     window.setTab = (tabName) => {
@@ -295,7 +295,7 @@
         } else {
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
           const isOwner = email === OWNER_EMAIL;
-          const requestedRole = isOwner ? 'owner' : (fd.get('accountType') === 'management' ? 'management' : 'staff');
+          const requestedRole = isOwner ? 'owner' : (fd.get('accountType') === 'staff' ? 'staff' : 'management');
           await setDoc(doc(db, 'users', cred.user.uid), {
             uid: cred.user.uid,
             name: fd.get('name').trim(),
@@ -473,8 +473,8 @@
                 <div class="field"><input name="name" placeholder="${t.name}" required /></div>
                 <div class="field">
                   <select class="form-select" name="accountType" onchange="setSignupRole(this.value)">
-                    <option value="staff" ${state.signupRole === 'staff' ? 'selected' : ''}>${t.roleStaff}</option>
                     <option value="management" ${state.signupRole === 'management' ? 'selected' : ''}>${t.roleMgmt}</option>
+                    <option value="staff" ${state.signupRole === 'staff' ? 'selected' : ''}>${t.roleStaff}</option>
                   </select>
                 </div>
                 ${state.signupRole === 'staff' ? `
