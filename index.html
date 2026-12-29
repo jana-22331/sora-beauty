@@ -188,6 +188,7 @@
     let state = {
       lang: 'ar',
       authMode: 'login', // login | signup
+      signupRole: 'staff', // staff | management
       user: null,
       profile: null,
       tab: 'schedule',
@@ -204,11 +205,14 @@
       ar: {
         dir: 'rtl',
         loginTitle: 'تسجيل الدخول للنظام',
-        signupTitle: 'طلب انضمام موظفة جديدة',
+        signupTitle: 'طلب انضمام للنظام',
+        accountType: 'نوع الحساب',
+        roleStaff: 'موظفة (أخصائية)',
+        roleMgmt: 'إدارة / أونر',
         name: 'الاسم الكامل', email: 'البريد الإلكتروني', pass: 'كلمة المرور',
-        dept: 'القسم', nails: 'أظافر', hair: 'شعر',
+        dept: 'القسم', management: 'إدارة', nails: 'أظافر', hair: 'شعر',
         loginBtn: 'دخول', signupBtn: 'إرسال طلب الإذن',
-        switchToSignup: 'موظفة جديدة؟ اطلبي إذن دخول',
+        switchToSignup: 'حساب جديد؟ اطلبي إذن دخول',
         switchToLogin: 'لديك حساب؟ تسجيل الدخول',
         pendingTitle: 'طلبك قيد المراجعة',
         pendingDesc: 'تم إرسال طلب انضمامك للإدارة. سيفتح التطبيق تلقائياً فور الضغط على "سماح".',
@@ -232,10 +236,13 @@
         dir: 'ltr',
         loginTitle: 'Staff & Admin Sign In',
         signupTitle: 'Request Access',
+        accountType: 'Account Type',
+        roleStaff: 'Staff Specialist',
+        roleMgmt: 'Management / Owner',
         name: 'Full Name', email: 'Email Address', pass: 'Password',
-        dept: 'Department', nails: 'Nails', hair: 'Hair',
+        dept: 'Department', management: 'Management', nails: 'Nails', hair: 'Hair',
         loginBtn: 'Sign In', signupBtn: 'Send Access Request',
-        switchToSignup: 'New staff? Request access',
+        switchToSignup: 'New here? Request access',
         switchToLogin: 'Already have an account? Sign In',
         pendingTitle: 'Approval Pending',
         pendingDesc: 'Your access request was sent to management. The app will unlock automatically once approved.',
@@ -268,6 +275,10 @@
       state.authMode = state.authMode === 'login' ? 'signup' : 'login';
       render();
     };
+    window.setSignupRole = (role) => {
+      state.signupRole = role === 'management' ? 'management' : 'staff';
+      render();
+    };
     window.setTab = (tabName) => {
       state.tab = tabName;
       render();
@@ -284,12 +295,14 @@
         } else {
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
           const isOwner = email === OWNER_EMAIL;
+          const requestedRole = isOwner ? 'owner' : (fd.get('accountType') === 'management' ? 'management' : 'staff');
           await setDoc(doc(db, 'users', cred.user.uid), {
             uid: cred.user.uid,
             name: fd.get('name').trim(),
             email,
-            dept: fd.get('dept') || 'nails',
+            dept: requestedRole === 'staff' ? (fd.get('dept') || 'nails') : 'management',
             role: isOwner ? 'owner' : 'staff',
+            requestedRole,
             status: isOwner ? 'approved' : 'pending',
             breakSlot: '15:00 - 15:30',
             onBreak: false,
@@ -304,8 +317,12 @@
     };
 
     window.approveUser = async (uid, role) => {
-      await updateDoc(doc(db, 'users', uid), { status: 'approved', role });
-      toast(state.lang === 'ar' ? 'تم السماح للموظفة بالدخول' : 'Access granted');
+      await updateDoc(doc(db, 'users', uid), {
+        status: 'approved',
+        role,
+        dept: role === 'staff' ? 'nails' : 'management'
+      });
+      toast(state.lang === 'ar' ? 'تم السماح بالدخول' : 'Access granted');
     };
     window.rejectUser = async (uid) => {
       await updateDoc(doc(db, 'users', uid), { status: 'rejected' });
@@ -455,11 +472,19 @@
               ${state.authMode === 'signup' ? `
                 <div class="field"><input name="name" placeholder="${t.name}" required /></div>
                 <div class="field">
-                  <select class="form-select" name="dept">
-                    <option value="nails">${t.nails}</option>
-                    <option value="hair">${t.hair}</option>
+                  <select class="form-select" name="accountType" onchange="setSignupRole(this.value)">
+                    <option value="staff" ${state.signupRole === 'staff' ? 'selected' : ''}>${t.roleStaff}</option>
+                    <option value="management" ${state.signupRole === 'management' ? 'selected' : ''}>${t.roleMgmt}</option>
                   </select>
                 </div>
+                ${state.signupRole === 'staff' ? `
+                  <div class="field">
+                    <select class="form-select" name="dept">
+                      <option value="nails">${t.nails}</option>
+                      <option value="hair">${t.hair}</option>
+                    </select>
+                  </div>
+                ` : ''}
               ` : ''}
               <div class="field"><input type="email" name="email" placeholder="${t.email}" required /></div>
               <div class="field"><input type="password" name="password" placeholder="${t.pass}" minlength="6" required /></div>
@@ -509,7 +534,9 @@
           <div class="card">
             <div class="row">
               <div>
-                <strong>${u.name}</strong> <span class="tag">${t[u.dept] || u.dept}</span>
+                <strong>${u.name}</strong>
+                <span class="tag">${t[u.dept] || u.dept}</span>
+                ${u.requestedRole === 'management' ? `<span class="tag" style="background:var(--gold-soft);color:var(--sage-dark);">${t.roleMgmt}</span>` : ''}
                 <div style="font-size:12px;color:var(--muted);margin-top:4px;">${u.email}</div>
               </div>
             </div>
@@ -558,7 +585,7 @@
         } else {
           html += `
             <div class="card row">
-              <div><strong>${state.profile.name}</strong> <span class="tag">${t[state.profile.dept]}</span></div>
+              <div><strong>${state.profile.name}</strong> <span class="tag">${t[state.profile.dept] || ''}</span></div>
               <button class="btn btn-gold" onclick="toggleBreak('${state.user.uid}', ${!!state.profile.onBreak})">
                 ${state.profile.onBreak ? t.breakEnd : t.breakStart}
               </button>
@@ -622,7 +649,7 @@
           <div class="card row">
             <div>
               <strong>${sh.item}</strong> ×${sh.qty}
-              <div style="margin-top:4px;"><span class="tag">${t[sh.dept]}</span> <span class="tag">${sh.urgent ? t.urgent : t.normal}</span> <span class="tag">${sh.status === 'bought' ? t.bought : t.open}</span></div>
+              <div style="margin-top:4px;"><span class="tag">${t[sh.dept] || sh.dept}</span> <span class="tag">${sh.urgent ? t.urgent : t.normal}</span> <span class="tag">${sh.status === 'bought' ? t.bought : t.open}</span></div>
             </div>
             ${role !== 'staff' ? `<button class="btn btn-soft" onclick="toggleShortage(${sh.id})">${sh.status === 'bought' ? t.open : t.bought}</button>` : ''}
           </div>
