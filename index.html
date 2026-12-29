@@ -149,7 +149,7 @@
     <div class="drawer">
       <div class="row" style="margin-bottom:12px;">
         <h3 id="drawerTitle" style="margin:0;">الإشعارات</h3>
-        <button id="clearNotifsBtn" class="btn btn-soft" onclick="clearNotifs()">مسح</button>
+        <button id="clearNotifsBtn" class="btn btn-soft" type="button" onclick="clearNotifs()">مسح</button>
       </div>
       <div id="drawerList"></div>
     </div>
@@ -157,18 +157,18 @@
 
   <header>
     <div class="brand">
-      <img class="brand-logo" src="./sora-logo.png" alt="SORA" />
+      <img class="brand-logo" src="./sora-logo.png" alt="SORA" onerror="this.style.display='none'" />
       <div>
         <div class="brand-title">SORA BEAUTY</div>
         <div id="brandSub" class="brand-sub">سورا بيوتي • إدارة العمليات والدوام</div>
       </div>
     </div>
     <div class="header-actions">
-      <button id="notifBtn" class="icon-btn" style="display:none;" onclick="toggleDrawer(true)">
+      <button id="notifBtn" class="icon-btn" type="button" style="display:none;" onclick="toggleDrawer(true)">
         🔔 <span id="notifCount" class="badge-dot">0</span>
       </button>
-      <button class="lang-btn" onclick="toggleLang()">EN / عربي</button>
-      <button id="logoutBtn" class="icon-btn" style="display:none;" onclick="doLogout()">خروج</button>
+      <button id="langBtn" class="lang-btn" type="button" onclick="toggleLang()">English</button>
+      <button id="logoutBtn" class="icon-btn" type="button" style="display:none;" onclick="doLogout()">خروج</button>
     </div>
   </header>
 
@@ -197,17 +197,19 @@
 
     const OWNER_EMAIL = "duljana258@gmail.com".toLowerCase();
 
-    const manifestData = {
-      name: "SORA BEAUTY",
-      short_name: "SORA",
-      start_url: "./",
-      display: "standalone",
-      background_color: "#F7F4EE",
-      theme_color: "#3C503C",
-      icons: [{ src: "./sora-logo.png", sizes: "512x512", type: "image/png" }]
-    };
-    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: "application/json" });
-    document.getElementById("pwaManifest").href = URL.createObjectURL(manifestBlob);
+    try {
+      const manifestData = {
+        name: "SORA BEAUTY",
+        short_name: "SORA",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#F7F4EE",
+        theme_color: "#3C503C",
+        icons: [{ src: "./sora-logo.png", sizes: "512x512", type: "image/png" }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: "application/json" });
+      document.getElementById("pwaManifest").href = URL.createObjectURL(manifestBlob);
+    } catch (_) {}
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -221,7 +223,7 @@
     };
 
     let state = {
-      lang: 'ar',
+      lang: localStorage.getItem('sora_lang') === 'en' ? 'en' : 'ar',
       authMode: 'login',
       signupRole: 'management',
       user: null,
@@ -245,7 +247,7 @@
 
     const L = {
       ar: {
-        dir: 'rtl',
+        dir: 'rtl', title: 'SORA BEAUTY | سورا بيوتي', langLabel: 'English',
         brandSub: 'سورا بيوتي • إدارة العمليات والدوام',
         logout: 'خروج', notifications: 'الإشعارات', clear: 'مسح', noNotifs: 'لا توجد إشعارات',
         loginTitle: 'تسجيل الدخول للنظام', signupTitle: 'طلب انضمام للنظام',
@@ -304,7 +306,7 @@
         notifReport: (date, done, brk, ot) => `📊 تقرير إنجازات يوم ${date}: ${done} خدمة، بريك ${brk}، أوفر تايم ${ot}`
       },
       en: {
-        dir: 'ltr',
+        dir: 'ltr', title: 'SORA BEAUTY | Operations', langLabel: 'العربية',
         brandSub: 'SORA BEAUTY • Operations & Shift Hub',
         logout: 'Logout', notifications: 'Notifications', clear: 'Clear', noNotifs: 'No notifications',
         loginTitle: 'Staff & Admin Sign In', signupTitle: 'Request Access',
@@ -392,7 +394,11 @@
       el.textContent = msg; el.style.display = 'block';
       clearTimeout(window._tt); window._tt = setTimeout(() => el.style.display = 'none', 3200);
     };
-    window.toggleLang = () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; render(); };
+    window.toggleLang = () => {
+      state.lang = state.lang === 'ar' ? 'en' : 'ar';
+      localStorage.setItem('sora_lang', state.lang);
+      render();
+    };
     window.doLogout = () => signOut(auth);
     window.switchAuthMode = () => { state.authMode = state.authMode === 'login' ? 'signup' : 'login'; render(); };
     window.setSignupRole = (role) => { state.signupRole = role === 'staff' ? 'staff' : 'management'; render(); };
@@ -587,7 +593,7 @@
       await updateSalonData({ appointments });
 
       if (completedInc && targetUid) {
-        const st = state.usersList.find(u => u.uid === targetUid);
+        const st = state.usersList.find(u => u.uid === targetUid) || (state.profile?.uid === targetUid ? state.profile : null);
         if (st) {
           const otLog = overtimeInc > 0
             ? [{ id: Date.now(), label: apptLabel, mins: overtimeInc, at: new Date().toLocaleTimeString(state.lang === 'ar' ? 'ar-SA' : 'en-US', { hour: '2-digit', minute: '2-digit' }) }]
@@ -705,40 +711,48 @@
 
     let unsubProfile = null, unsubUsers = null, unsubSalon = null, unsubReports = null;
 
-    onAuthStateChanged(auth, async (user) => {
-      if (unsubProfile) unsubProfile();
-      if (unsubUsers) unsubUsers();
-      if (unsubSalon) unsubSalon();
-      if (unsubReports) unsubReports();
+    function cleanupListeners() {
+      if (unsubProfile) { unsubProfile(); unsubProfile = null; }
+      if (unsubUsers) { unsubUsers(); unsubUsers = null; }
+      if (unsubSalon) { unsubSalon(); unsubSalon = null; }
+      if (unsubReports) { unsubReports(); unsubReports = null; }
+    }
 
+    onAuthStateChanged(auth, async (user) => {
+      cleanupListeners();
       state.user = user;
       state.profile = null;
+      state.usersList = [];
+      state.dailyReports = [];
       if (!user) { render(); return; }
 
       const userRef = doc(db, 'users', user.uid);
-      const snap = await getDoc(userRef);
-      if (!snap.exists() && user.email.toLowerCase() === OWNER_EMAIL) {
-        await setDoc(userRef, {
-          uid: user.uid, name: 'SORA Owner', email: user.email.toLowerCase(),
-          dept: 'management', role: 'owner', status: 'approved',
-          onBreak: false, breakStartedAt: null,
-          todayCompleted: 0, todayBreakMins: 0, todayOvertimeMins: 0,
-          todayBreakLogs: [], todayOvertimeLogs: [],
-          totalCompleted: 0, totalOvertimeMins: 0, attendanceLogs: [],
-          createdAt: Date.now()
-        });
+      try {
+        const snap = await getDoc(userRef);
+        if (!snap.exists() && user.email.toLowerCase() === OWNER_EMAIL) {
+          await setDoc(userRef, {
+            uid: user.uid, name: 'SORA Owner', email: user.email.toLowerCase(),
+            dept: 'management', role: 'owner', status: 'approved',
+            onBreak: false, breakStartedAt: null,
+            todayCompleted: 0, todayBreakMins: 0, todayOvertimeMins: 0,
+            todayBreakLogs: [], todayOvertimeLogs: [],
+            totalCompleted: 0, totalOvertimeMins: 0, attendanceLogs: [],
+            createdAt: Date.now()
+          });
+        }
+      } catch (e) {
+        console.error('owner init:', e);
       }
 
       unsubProfile = onSnapshot(userRef, (docSnap) => {
         state.profile = docSnap.data() || null;
         if (state.profile?.status === 'approved') {
-          state.tab = L[state.lang].tabs[state.profile.role][0][0];
-          if (!unsubUsers) {
-            unsubUsers = onSnapshot(collection(db, 'users'), (qs) => {
-              state.usersList = qs.docs.map(d => d.data());
-              checkAndArchiveDay();
-              render();
-            });
+          const role = state.profile.role;
+          const isMgmt = role === 'owner' || role === 'management';
+          const validTabs = L[state.lang].tabs[role].map(([k]) => k);
+          if (!validTabs.includes(state.tab)) state.tab = validTabs[0];
+
+          if (!unsubSalon) {
             unsubSalon = onSnapshot(doc(db, 'salon_data', 'main'), (sDoc) => {
               if (sDoc.exists()) {
                 state.salon = {
@@ -746,18 +760,32 @@
                   appointments: [], shortages: [], notifications: [], ...sDoc.data()
                 };
               }
+              if (isMgmt) checkAndArchiveDay();
+              render();
+            }, (err) => console.error('salon listener:', err));
+          }
+
+          if (isMgmt && !unsubUsers) {
+            unsubUsers = onSnapshot(collection(db, 'users'), (qs) => {
+              state.usersList = qs.docs.map(d => d.data());
               checkAndArchiveDay();
               render();
-            });
-            if (state.profile.role !== 'staff') {
-              unsubReports = onSnapshot(collection(db, 'daily_reports'), (qs) => {
-                state.dailyReports = qs.docs.map(d => d.data()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-                if (!state.selectedArchiveDate && state.dailyReports.length) state.selectedArchiveDate = state.dailyReports[0].date;
-                render();
-              });
-            }
+            }, (err) => console.error('users listener:', err));
+          } else if (!isMgmt) {
+            state.usersList = [state.profile];
+          }
+
+          if (isMgmt && !unsubReports) {
+            unsubReports = onSnapshot(collection(db, 'daily_reports'), (qs) => {
+              state.dailyReports = qs.docs.map(d => d.data()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+              if (!state.selectedArchiveDate && state.dailyReports.length) state.selectedArchiveDate = state.dailyReports[0].date;
+              render();
+            }, (err) => console.error('reports listener:', err));
           }
         }
+        render();
+      }, (err) => {
+        console.error('profile listener:', err);
         render();
       });
     });
@@ -766,7 +794,9 @@
       const t = L[state.lang];
       document.documentElement.lang = state.lang;
       document.documentElement.dir = t.dir;
+      document.title = t.title;
       document.getElementById('brandSub').textContent = t.brandSub;
+      document.getElementById('langBtn').textContent = t.langLabel;
       document.getElementById('logoutBtn').textContent = t.logout;
       document.getElementById('drawerTitle').textContent = t.notifications;
       document.getElementById('clearNotifsBtn').textContent = t.clear;
@@ -787,7 +817,7 @@
       if (!state.user) {
         appEl.innerHTML = `
           <div class="auth-box">
-            <img src="./sora-logo.png" alt="SORA" />
+            <img src="./sora-logo.png" alt="SORA" onerror="this.style.display='none'" />
             <h3 style="margin:6px 0 14px;">${state.authMode === 'login' ? t.loginTitle : t.signupTitle}</h3>
             <form onsubmit="handleAuth(event)">
               ${state.authMode === 'signup' ? `
@@ -813,7 +843,7 @@
                 ${state.authMode === 'login' ? t.loginBtn : t.signupBtn}
               </button>
             </form>
-            <button class="btn btn-soft" style="width:100%;margin-top:10px;" onclick="switchAuthMode()">
+            <button class="btn btn-soft" style="width:100%;margin-top:10px;" type="button" onclick="switchAuthMode()">
               ${state.authMode === 'login' ? t.switchToSignup : t.switchToLogin}
             </button>
           </div>
@@ -825,7 +855,7 @@
         const rejected = state.profile?.status === 'rejected';
         appEl.innerHTML = `
           <div class="auth-box">
-            <img src="./sora-logo.png" alt="SORA" />
+            <img src="./sora-logo.png" alt="SORA" onerror="this.style.display='none'" />
             <h3>${rejected ? t.rejectedTitle : t.pendingTitle}</h3>
             <p style="color:var(--muted);font-size:14px;line-height:1.6;">${rejected ? t.rejectedDesc : t.pendingDesc}</p>
             <div class="tag">${state.user.email}</div>
@@ -843,7 +873,7 @@
         html += `
           <div class="card row" style="border-color:var(--gold);background:var(--gold-soft);">
             <strong>${t.pendingBanner(pendingUsers.length)}</strong>
-            <button class="btn btn-sage" onclick="setTab('approvals')">${t.review}</button>
+            <button class="btn btn-sage" type="button" onclick="setTab('approvals')">${t.review}</button>
           </div>
         `;
       }
@@ -976,8 +1006,8 @@
               <div class="kpi"><div class="kpi-label">${t.totalOT}</div><div class="kpi-val">${fmtMins(selectedReport.totalOvertimeMins || 0)}</div></div>
             </div>
             <div class="actions" style="margin-top:0;margin-bottom:12px;">
-              <button class="btn btn-gold" onclick="copyArchiveReport('${selectedReport.date}')">${t.copyReport}</button>
-              <button class="btn btn-soft" onclick="exportArchiveCsv('${selectedReport.date}')">${t.exportCsv}</button>
+              <button class="btn btn-gold" type="button" onclick="copyArchiveReport('${selectedReport.date}')">${t.copyReport}</button>
+              <button class="btn btn-soft" type="button" onclick="exportArchiveCsv('${selectedReport.date}')">${t.exportCsv}</button>
             </div>
           ` + (selectedReport.staff || []).map(s => `
             <div class="card">
@@ -1011,9 +1041,9 @@
               </div>
             </div>
             <div class="actions">
-              <button class="btn btn-sage" onclick="approveUser('${u.uid}','staff')">${t.allowStaff}</button>
-              ${role === 'owner' ? `<button class="btn btn-gold" onclick="approveUser('${u.uid}','management')">${t.allowMgmt}</button>` : ''}
-              <button class="btn btn-danger" onclick="rejectUser('${u.uid}')">${t.reject}</button>
+              <button class="btn btn-sage" type="button" onclick="approveUser('${u.uid}','staff')">${t.allowStaff}</button>
+              ${role === 'owner' ? `<button class="btn btn-gold" type="button" onclick="approveUser('${u.uid}','management')">${t.allowMgmt}</button>` : ''}
+              <button class="btn btn-danger" type="button" onclick="rejectUser('${u.uid}')">${t.reject}</button>
             </div>
           </div>
         `).join('') : `<div class="card">${t.noPending}</div>`;
@@ -1055,7 +1085,7 @@
                   ${t.todayOTLbl}: <b>${fmtMins(state.profile.todayOvertimeMins || 0)}</b>
                 </div>
               </div>
-              <button class="btn btn-gold" onclick="toggleBreak('${state.user.uid}')">
+              <button class="btn btn-gold" type="button" onclick="toggleBreak('${state.user.uid}')">
                 ${state.profile.onBreak ? t.breakEnd : t.breakStart}
               </button>
             </div>
@@ -1067,7 +1097,7 @@
             <input placeholder="${t.searchBookings}" value="${state.searchQuery}" oninput="setSearch(this.value)" style="margin-bottom:9px;" />
             <div class="chips">
               ${['all','pending','in_progress','completed'].map(s => `
-                <button class="chip ${state.filterStatus===s?'active':''}" onclick="setFilterStatus('${s}')">
+                <button class="chip ${state.filterStatus===s?'active':''}" type="button" onclick="setFilterStatus('${s}')">
                   ${s==='all'?t.all:t.status[s]}
                 </button>
               `).join('')}
@@ -1094,13 +1124,13 @@
               </div>
               ${role === 'staff' ? `
                 <div class="actions">
-                  <button class="btn btn-soft" onclick="setApptState(${a.id},'ack')">${t.ack} ${a.ack ? '✓' : ''}</button>
-                  <button class="btn btn-sage" onclick="setApptState(${a.id},'start')">${t.start}</button>
-                  <button class="btn btn-gold" onclick="setApptState(${a.id},'finish')">${t.finish}</button>
+                  <button class="btn btn-soft" type="button" onclick="setApptState(${a.id},'ack')">${t.ack} ${a.ack ? '✓' : ''}</button>
+                  <button class="btn btn-sage" type="button" onclick="setApptState(${a.id},'start')">${t.start}</button>
+                  <button class="btn btn-gold" type="button" onclick="setApptState(${a.id},'finish')">${t.finish}</button>
                 </div>
               ` : `
                 <div class="actions">
-                  <button class="btn btn-danger" onclick="deleteBooking(${a.id})">${t.delete}</button>
+                  <button class="btn btn-danger" type="button" onclick="deleteBooking(${a.id})">${t.delete}</button>
                 </div>
               `}
             </div>
@@ -1124,7 +1154,7 @@
           </div>
           <div class="card">
             <strong>${t.otLogTitle}</strong>
-            ${otLogs.length ? otLogs.map(o => `<div style="font-size:13px;margin-top:6px;">• ${o.at} — ${o.label} (+${t.minsUnit(o.mins)})</div>`).join('') : `<div style="font-size:13px;color:var(--muted);margin-top:6px;">${t.noOTLog}</div>`}
+            ${otLogs.length ? otLogs.map(o => `<div style="font-size:13px;margin-top:6px;">• ${o.at} — ${o.label} (+${o.mins}${t.minShort})</div>`).join('') : `<div style="font-size:13px;color:var(--muted);margin-top:6px;">${t.noOTLog}</div>`}
           </div>
         `;
       }
@@ -1160,8 +1190,8 @@
             </div>
             ${role !== 'staff' ? `
               <div style="display:flex;gap:6px;">
-                <button class="btn btn-soft" onclick="toggleShortage(${sh.id})">${sh.status === 'bought' ? t.open : t.bought}</button>
-                <button class="btn btn-danger" onclick="deleteShortage(${sh.id})">${t.delete}</button>
+                <button class="btn btn-soft" type="button" onclick="toggleShortage(${sh.id})">${sh.status === 'bought' ? t.open : t.bought}</button>
+                <button class="btn btn-danger" type="button" onclick="deleteShortage(${sh.id})">${t.delete}</button>
               </div>
             ` : ''}
           </div>
@@ -1173,7 +1203,7 @@
       const tabs = t.tabs[role];
       if (!tabs.some(([k]) => k === state.tab)) state.tab = tabs[0][0];
       navEl.innerHTML = tabs.map(([k, label]) => `
-        <button class="${state.tab === k ? 'active' : ''}" onclick="setTab('${k}')">
+        <button class="${state.tab === k ? 'active' : ''}" type="button" onclick="setTab('${k}')">
           ${label}${k === 'approvals' && pendingUsers.length ? ` (${pendingUsers.length})` : ''}
         </button>
       `).join('');
@@ -1181,7 +1211,8 @@
 
     setInterval(() => {
       if (state.profile?.status === 'approved') {
-        checkAndArchiveDay();
+        const isMgmt = state.profile.role === 'owner' || state.profile.role === 'management';
+        if (isMgmt) checkAndArchiveDay();
         if (state.usersList.some(u => u.onBreak)) render();
       }
     }, 30000);
