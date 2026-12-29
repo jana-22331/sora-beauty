@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SORA BEAUTY | سورا بيوتي</title>
   <meta name="theme-color" content="#3C503C" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="SORA" />
   <link rel="apple-touch-icon" href="./sora-logo.png" />
@@ -163,7 +164,7 @@
       createUserWithEmailAndPassword, signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+      getFirestore, doc, getDoc, setDoc, updateDoc,
       collection, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -177,7 +178,7 @@
     };
 
     // ⚠️ ضعي إيميلك كأونر (يتم تفعيله تلقائياً كـ Owner بدون انتظار)
-    const OWNER_EMAIL = "duljana258@gmail.com".toLowerCase();
+    const OWNER_EMAIL = "YOUR_OWNER_EMAIL@gmail.com".toLowerCase();
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -197,6 +198,7 @@
         notifications: []
       }
     };
+    window.state = state;
 
     const L = {
       ar: {
@@ -262,6 +264,14 @@
     };
     window.toggleLang = () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; render(); };
     window.doLogout = () => signOut(auth);
+    window.switchAuthMode = () => {
+      state.authMode = state.authMode === 'login' ? 'signup' : 'login';
+      render();
+    };
+    window.setTab = (tabName) => {
+      state.tab = tabName;
+      render();
+    };
 
     window.handleAuth = async (e) => {
       e.preventDefault();
@@ -436,7 +446,6 @@
       navEl.style.display = state.profile?.status === 'approved' ? 'flex' : 'none';
       document.getElementById('notifCount').textContent = state.salon.notifications.length;
 
-      // 1. شاشة تسجيل الدخول / طلب الانضمام
       if (!state.user) {
         appEl.innerHTML = `
           <div class="auth-box">
@@ -458,8 +467,7 @@
                 ${state.authMode === 'login' ? t.loginBtn : t.signupBtn}
               </button>
             </form>
-            <button class="btn btn-soft" style="width:100%;margin-top:10px;"
-              onclick="state.authMode=state.authMode==='login'?'signup':'login';render();">
+            <button class="btn btn-soft" style="width:100%;margin-top:10px;" onclick="switchAuthMode()">
               ${state.authMode === 'login' ? t.switchToSignup : t.switchToLogin}
             </button>
           </div>
@@ -467,7 +475,6 @@
         return;
       }
 
-      // 2. شاشة انتظار موافقة الإدارة
       if (!state.profile || state.profile.status !== 'approved') {
         const rejected = state.profile?.status === 'rejected';
         appEl.innerHTML = `
@@ -483,7 +490,6 @@
         return;
       }
 
-      // 3. التطبيق الكامل بعد الموافقة
       const role = state.profile.role;
       const pendingUsers = state.usersList.filter(u => u.status === 'pending');
       const approvedStaff = state.usersList.filter(u => u.status === 'approved' && u.role === 'staff');
@@ -493,7 +499,7 @@
         html += `
           <div class="card row" style="border-color:var(--gold);background:var(--gold-soft);">
             <strong>🔔 يوجد ${pendingUsers.length} طلب انضمام بانتظار موافقتك</strong>
-            <button class="btn btn-sage" onclick="state.tab='approvals';render();">مراجعة</button>
+            <button class="btn btn-sage" onclick="setTab('approvals')">مراجعة</button>
           </div>
         `;
       }
@@ -628,12 +634,13 @@
       const tabs = t.tabs[role];
       if (!tabs.some(([k]) => k === state.tab)) state.tab = tabs[0][0];
       navEl.innerHTML = tabs.map(([k, label]) => `
-        <button class="${state.tab === k ? 'active' : ''}" onclick="state.tab='${k}';render();">
+        <button class="${state.tab === k ? 'active' : ''}" onclick="setTab('${k}')">
           ${label}${k === 'approvals' && pendingUsers.length ? ` (${pendingUsers.length})` : ''}
         </button>
       `).join('');
     }
     window.render = render;
+    render();
   </script>
 </body>
 </html>
