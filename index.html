@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SORA BEAUTY | سورا بيوتي</title>
+  <meta name="theme-color" content="#3C503C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="SORA" />
+  <link id="appleIcon" rel="apple-touch-icon" href="./sora-logo.png" />
+  <link id="favIcon" rel="icon" type="image/png" href="./sora-logo.png" />
+  <link id="pwaManifest" rel="manifest" />
+
+  <style>
+    :root {
+      --sage: #3C503C;
+      --sage-dark: #263426;
+      --sage-soft: #E9EFE8;
+      --gold: #C8A96E;
+      --gold-soft: #F6EFE1;
+      --cream: #F8F6F2;
+      --card: #FFFFFF;
+      --ink: #1D241D;
+      --muted: #697268;
+      --border: #E5E0D5;
+      --ok: #2E7D5B;
+      --warn: #B67B1F;
+      --busy: #A63A3A;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      padding-bottom: 96px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: linear-gradient(135deg, var(--sage-dark), var(--sage));
+      color: #fff;
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border-bottom: 1.5px solid rgba(200, 169, 110, 0.55);
+      box-shadow: 0 8px 24px rgba(38, 52, 38, 0.14);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 50%;
+      object-fit: cover; border: 1.5px solid var(--gold);
+      background: var(--sage-dark); flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.5px; }
+    .brand-sub { font-size: 11px; color: #E8D9B9; }
+
+    .header-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    select, button, input { font-size: 13px; border-radius: 11px; outline: none; }
+    select {
+      background: rgba(255,255,255,0.12); color: #fff;
+      border: 1px solid rgba(200, 169, 110, 0.45);
+      padding: 7px 9px;
+    }
+    select option { color: var(--ink); background: #fff; }
+
+    .icon-btn {
+      position: relative; background: rgba(255,255,255,0.12);
+      color: #fff; border: 1px solid rgba(200, 169, 110, 0.45);
+      padding: 7px 10px; cursor: pointer;
+    }
+    .badge-dot {
+      position: absolute; top: -5px; inset-inline-end: -5px;
+      background: var(--gold); color: #191919;
+      font-size: 10px; font-weight: 800; min-width: 18px; height: 18px;
+      border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+      padding: 0 4px;
+    }
+    .lang-btn {
+      background: var(--gold); color: #1A1A1A; border: none;
+      font-weight: 800; padding: 8px 11px; cursor: pointer;
+    }
+
+    main { max-width: 760px; margin: 16px auto; padding: 0 14px; }
+
+    .hero-banner {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px 16px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+      background: var(--gold-soft); color: var(--sage-dark); border: 1px solid rgba(200,169,110,0.4);
+    }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 13px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--sage-dark); margin-top: 4px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 15px; margin-bottom: 12px;
+      box-shadow: 0 4px 16px rgba(38, 52, 38, 0.04);
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    @media (max-width: 540px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    input, select.form-select {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border);
+      background: #FAF9F6; color: var(--ink);
+    }
+
+    .tag {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: var(--sage-soft); color: var(--sage-dark);
+    }
+    .tag.status-pending { background: #F4EFE4; color: var(--warn); }
+    .tag.status-in_progress { background: #FBEAEA; color: var(--busy); }
+    .tag.status-completed { background: #E4F3EC; color: var(--ok); }
+
+    .btn {
+      border: none; padding: 9px 12px; font-weight: 700; cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-sage { background: var(--sage); color: #fff; }
+    .btn-gold { background: var(--gold); color: #191919; }
+    .btn-soft { background: #F1EFE9; color: var(--ink); border: 1px solid var(--border); }
+    .btn-danger { background: #F9E6E6; color: var(--busy); }
+
+    .actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+
+    .toast {
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+      background: var(--sage-dark); color: #fff; border: 1px solid var(--gold);
+      padding: 11px 18px; border-radius: 14px; z-index: 60;
+      display: none; font-size: 13px; font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.22);
+    }
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.38);
+      z-index: 50; display: none; justify-content: flex-end;
+    }
+    .drawer {
+      width: min(380px, 92vw); height: 100%; background: var(--cream);
+      padding: 18px; overflow-y: auto; border-inline-start: 2px solid var(--gold);
+    }
+
+    nav.bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 8px 6px;
+    }
+    nav.bottom button {
+      background: transparent; border: none; color: var(--muted);
+      font-weight: 700; padding: 8px 10px; cursor: pointer; flex: 1;
+    }
+    nav.bottom button.active {
+      color: var(--sage-dark); background: var(--gold-soft);
+      border-bottom: 2.5px solid var(--gold);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div id="notifBackdrop" class="drawer-backdrop" onclick="if(event.target===this)toggleDrawer(false)">
+    <div class="drawer">
+      <div class="row" style="margin-bottom:12px;">
+        <h3 id="drawerTitle" style="margin:0;">الإشعارات</h3>
+        <button class="btn btn-soft" onclick="clearNotifs()">مسح</button>
+      </div>
+      <div id="drawerList"></div>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <img id="headerLogo" class="brand-logo" src="./sora-logo.png" alt="SORA"
+           onerror="this.style.background='#263426'" />
+      <div>
+        <div class="brand-title">SORA BEAUTY</div>
+        <div id="brandSub" class="brand-sub">سورا بيوتي • نظام داخلي</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <select id="roleSelect" onchange="setRole(this.value)">
+        <option value="owner">الأونر (Owner)</option>
+        <option value="management">الإدارة (Management)</option>
+        <option value="staff">الموظفة (Staff)</option>
+      </select>
+      <button class="icon-btn" onclick="toggleDrawer(true)" title="Notifications">
+        🔔 <span id="notifCount" class="badge-dot">0</span>
+      </button>
+      <button class="lang-btn" onclick="toggleLang()">EN / عربي</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+  <nav id="bottomNav" class="bottom"></nav>
+
+  <script>
+    const SHIFT_END_HOUR = 21;
+    const STORAGE_KEY = 'sora_beauty_full_v1';
+
+    const defaultState = {
+      lang: 'ar',
+      role: 'staff',
+      tab: 'schedule',
+      activeStaffId: 'maria',
+      staff: [
+        { id: 'maria', name: 'Maria Santos', dept: 'nails', breakSlot: '15:00 - 15:30', onBreak: false, completed: 3, overtimeMins: 25 },
+        { id: 'chloe', name: 'Chloe Kim', dept: 'nails', breakSlot: '16:30 - 17:00', onBreak: false, completed: 2, overtimeMins: 0 },
+        { id: 'sara', name: 'سارة العتيبي', dept: 'hair', breakSlot: '15:30 - 16:00', onBreak: false, completed: 4, overtimeMins: 40 }
+      ],
+      appointments: [
+        { id: 101, staffId: 'maria', client: 'Noura', service: 'Gel Manicure', time: '12:30', ack: true, status: 'completed', startedAt: null },
+        { id: 102, staffId: 'maria', client: 'Reem', service: 'BIAB Refill', time: '14:00', ack: false, status: 'pending', startedAt: null },
+        { id: 103, staffId: 'sara', client: 'لمى', service: 'بروتين شعر', time: '14:30', ack: false, status: 'pending', startedAt: null }
+      ],
+      shortages: [
+        { id: 1, dept: 'nails', item: 'Builder Gel Clear', qty: '2', urgent: true, status: 'open' },
+        { id: 2, dept: 'hair', item: 'Olaplex No.3', qty: '3', urgent: false, status: 'open' }
+      ],
+      notifications: [
+        { id: 1, targetStaffId: 'maria', textAr: 'موعد جديد 14:00 - Reem (BIAB Refill)', textEn: 'New booking 14:00 - Reem (BIAB Refill)', read: false }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultState;
+
+    const L = {
+      ar: {
+        dir: 'rtl',
+        roleNames: { owner: 'الأونر (تحكم كامل)', management: 'الإدارة / الاستقبال', staff: 'واجهة الموظفة' },
+        tabs: {
+          owner: [['dashboard', 'اللوحة'], ['team', 'الفريق'], ['shortages', 'النواقص'], ['reports', 'التقارير']],
+          management: [['schedule', 'المواعيد'], ['breaks', 'البريكات'], ['shortages', 'النواقص']],
+          staff: [['schedule', 'مواعيدي'], ['shortages', 'نواقص قسمي'], ['stats', 'إنجازاتي']]
+        },
+        depts: { nails: 'أظافر', hair: 'شعر' },
+        status: { pending: 'بانتظار البدء', in_progress: 'جارية الآن', completed: 'مكتملة' },
+        ack: 'تم الاطلاع', start: 'بدأت الخدمة', finish: 'إنهاء الخدمة',
+        breakStart: 'بدء البريك', breakEnd: 'إنهاء البريك',
+        addBooking: 'إضافة موعد جديد', addShortage: 'إضافة نقص للقسم',
+        client: 'اسم الزبونة', service: 'الخدمة', item: 'اسم المنتج', qty: 'الكمية',
+        completed: 'خدمات منجزة', overtime: 'أوفر تايم (دقيقة)', breakLabel: 'البريك',
+        notifyToast: 'تمت إضافة الموعد وإرسال إشعار فوري للأخصائية',
+        noNotifs: 'لا توجد إشعارات حالياً',
+        switchStaff: 'اختر الموظفة (للتجربة)',
+        urgent: 'عاجل', normal: 'عادي', bought: 'تم التوفير', open: 'جديد'
+      },
+      en: {
+        dir: 'ltr',
+        roleNames: { owner: 'Owner (Full Control)', management: 'Management / Front Desk', staff: 'Staff View' },
+        tabs: {
+          owner: [['dashboard', 'Dashboard'], ['team', 'Team'], ['shortages', 'Shortages'], ['reports', 'Reports']],
+          management: [['schedule', 'Bookings'], ['breaks', 'Breaks'], ['shortages', 'Shortages']],
+          staff: [['schedule', 'My Day'], ['shortages', 'Dept Needs'], ['stats', 'My Stats']]
+        },
+        depts: { nails: 'Nails', hair: 'Hair' },
+        status: { pending: 'Pending', in_progress: 'In Service', completed: 'Completed' },
+        ack: 'Acknowledged', start: 'Start Service', finish: 'Complete Service',
+        breakStart: 'Start Break', breakEnd: 'End Break',
+        addBooking: 'Add New Booking', addShortage: 'Report Shortage',
+        client: 'Client Name', service: 'Service', item: 'Product Name', qty: 'Qty',
+        completed: 'Completed', overtime: 'Overtime (min)', breakLabel: 'Break',
+        notifyToast: 'Booking added & instant notification sent',
+        noNotifs: 'No notifications yet',
+        switchStaff: 'Preview as Staff',
+        urgent: 'Urgent', normal: 'Normal', bought: 'Restocked', open: 'Open'
+      }
+    };
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.16);
+      } catch (_) {}
+      if (navigator.vibrate) navigator.vibrate([80, 50, 80]);
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.style.display = 'none', 2800);
+    }
+
+    function toggleLang() { state.lang = state.lang === 'ar' ? 'en' : 'ar'; save(); }
+    function setRole(role) { state.role = role; state.tab = L[state.lang].tabs[role][0][0]; save(); }
+
+    function toggleDrawer(open) {
+      const el = document.getElementById('notifBackdrop');
+      el.style.display = open ? 'flex' : 'none';
+      if (open) {
+        state.notifications.forEach(n => n.read = true);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderDrawer();
+        updateNotifBadge();
+      }
+    }
+
+    function clearNotifs() { state.notifications = []; save(); renderDrawer(); }
+
+    function renderDrawer() {
+      const t = L[state.lang];
+      document.getElementById('drawerTitle').textContent = state.lang === 'ar' ? 'الإشعارات' : 'Notifications';
+      const list = document.getElementById('drawerList');
+      if (!state.notifications.length) {
+        list.innerHTML = `<div class="card">${t.noNotifs}</div>`;
+        return;
+      }
+      list.innerHTML = state.notifications.map(n => {
+        const st = state.staff.find(s => s.id === n.targetStaffId);
+        return `
+          <div class="card">
+            <div class="tag">${st ? st.name : ''}</div>
+            <div style="margin-top:6px;font-weight:700;">${state.lang === 'ar' ? n.textAr : n.textEn}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateNotifBadge() {
+      const unread = state.notifications.filter(n => !n.read).length;
+      const badge = document.getElementById('notifCount');
+      badge.textContent = unread;
+      badge.style.display = unread ? 'inline-flex' : 'none';
+    }
+
+    function ackAppt(id) { const a = state.appointments.find(x => x.id === id); if (a) a.ack = true; save(); }
+    function startAppt(id) {
+      const a = state.appointments.find(x => x.id === id);
+      if (!a) return;
+      a.ack = true; a.status = 'in_progress'; a.startedAt = Date.now();
+      save();
+    }
+    function finishAppt(id) {
+      const a = state.appointments.find(x => x.id === id);
+      if (!a || a.status === 'completed') return;
+      a.status = 'completed';
+      const st = state.staff.find(s => s.id === a.staffId);
+      if (st) {
+        st.completed += 1;
+        const now = new Date();
+        if (now.getHours() >= SHIFT_END_HOUR) {
+          st.overtimeMins += (now.getHours() - SHIFT_END_HOUR) * 60 + now.getMinutes();
+        }
+      }
+      save();
+    }
+
+    function toggleBreak(staffId) { const st = state.staff.find(s => s.id === staffId); if (st) st.onBreak = !st.onBreak; save(); }
+    function updateBreakSlot(staffId, val) { const st = state.staff.find(s => s.id === staffId); if (st) st.breakSlot = val; save(); }
+
+    function addBooking(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const staffId = fd.get('staffId');
+      const client = fd.get('client').trim();
+      const service = fd.get('service').trim();
+      const time = fd.get('time');
+      state.appointments.push({ id: Date.now(), staffId, client, service, time, ack: false, status: 'pending', startedAt: null });
+      state.notifications.unshift({
+        id: Date.now() + 1, targetStaffId: staffId,
+        textAr: `موعد جديد ${time} - ${client} (${service})`,
+        textEn: `New booking ${time} - ${client} (${service})`,
+        read: false
+      });
+      playChime();
+      toast(L[state.lang].notifyToast);
+      e.target.reset();
+      save();
+    }
+
+    function addShortage(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.shortages.unshift({
+        id: Date.now(), dept: fd.get('dept'), item: fd.get('item').trim(),
+        qty: fd.get('qty').trim() || '1', urgent: fd.get('urgent') === 'on', status: 'open'
+      });
+      e.target.reset();
+      save();
+    }
+
+    function toggleShortageStatus(id) {
+      const sh = state.shortages.find(x => x.id === id);
+      if (sh) sh.status = sh.status === 'open' ? 'bought' : 'open';
+      save();
+    }
+
+    function deleteShortage(id) {
+      if (state.role !== 'owner') return;
+      state.shortages = state.shortages.filter(x => x.id !== id);
+      save();
+    }
+
+    function render() {
+      const t = L[state.lang];
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = t.dir;
+      document.getElementById('roleSelect').value = state.role;
+      updateNotifBadge();
+
+      const totalCompleted = state.staff.reduce((sum, s) => sum + s.completed, 0);
+      const totalOvertime = state.staff.reduce((sum, s) => sum + s.overtimeMins, 0);
+      const openShortages = state.shortages.filter(s => s.status === 'open').length;
+
+      let html = `
+        <div class="hero-banner">
+          <div>
+            <div style="font-weight:800;font-size:15px;">${t.roleNames[state.role]}</div>
+            <div style="font-size:12px;color:var(--muted);">SORA BEAUTY • ${new Date().toLocaleDateString(state.lang === 'ar' ? 'ar-SA' : 'en-US')}</div>
+          </div>
+          ${state.role === 'staff' ? `
+            <div class="row" style="gap:6px;">
+              <span class="pill">${t.switchStaff}</span>
+              <select class="form-select" style="width:auto;" onchange="state.activeStaffId=this.value;save();">
+                ${state.staff.map(s => `<option value="${s.id}" ${s.id === state.activeStaffId ? 'selected' : ''}>${s.name} (${t.depts[s.dept]})</option>`).join('')}
+              </select>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      if (state.role === 'owner' && (state.tab === 'dashboard' || state.tab === 'reports')) {
+        html += `
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">${t.completed}</div><div class="kpi-val">${totalCompleted}</div></div>
+            <div class="kpi"><div class="kpi-label">${t.overtime}</div><div class="kpi-val">${totalOvertime}</div></div>
+            <div class="kpi"><div class="kpi-label">${t.open}</div><div class="kpi-val">${openShortages}</div></div>
+          </div>
+        ` + state.staff.map(s => `
+          <div class="card row">
+            <div>
+              <strong>${s.name}</strong> <span class="tag">${t.depts[s.dept]}</span>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">${t.breakLabel}: ${s.breakSlot}</div>
+            </div>
+            <div style="text-align:end;">
+              <div>${t.completed}: <b>${s.completed}</b></div>
+              <div>${t.overtime}: <b>${s.overtimeMins}</b></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      if (state.role === 'owner' && state.tab === 'team') {
+        html += state.staff.map(s => `
+          <div class="card row">
+            <div>
+              <strong>${s.name}</strong> <span class="tag">${t.depts[s.dept]}</span>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">${s.onBreak ? '🟡 Break' : '🟢 Active'}</div>
+            </div>
+            <button class="btn btn-soft" onclick="toggleBreak('${s.id}')">${s.onBreak ? t.breakEnd : t.breakStart}</button>
+          </div>
+        `).join('');
+      }
+
+      if (state.tab === 'schedule') {
+        if (state.role !== 'staff') {
+          html += `
+            <form class="card" onsubmit="addBooking(event)">
+              <div style="font-weight:800;margin-bottom:10px;">${t.addBooking}</div>
+              <div class="grid-2">
+                <select class="form-select" name="staffId">
+                  ${state.staff.map(s => `<option value="${s.id}">${s.name} (${t.depts[s.dept]})</option>`).join('')}
+                </select>
+                <input type="time" name="time" value="15:30" required />
+                <input name="client" placeholder="${t.client}" required />
+                <input name="service" placeholder="${t.service}" required />
+              </div>
+              <button class="btn btn-sage" style="width:100%;margin-top:10px;" type="submit">${t.addBooking}</button>
+            </form>
+          `;
+        } else {
+          const me = state.staff.find(s => s.id === state.activeStaffId) || state.staff[0];
+          html += `
+            <div class="card row">
+              <div>
+                <div style="font-weight:800;">${me.name} <span class="tag">${t.depts[me.dept]}</span></div>
+                <div style="font-size:12px;color:var(--muted);margin-top:4px;">${t.breakLabel}: ${me.breakSlot}</div>
+              </div>
+              <button class="btn btn-gold" onclick="toggleBreak('${me.id}')">${me.onBreak ? t.breakEnd : t.breakStart}</button>
+            </div>
+          `;
+        }
+
+        const list = state.role === 'staff'
+          ? state.appointments.filter(a => a.staffId === state.activeStaffId)
+          : state.appointments;
+
+        html += list.sort((a, b) => a.time.localeCompare(b.time)).map(a => {
+          const st = state.staff.find(s => s.id === a.staffId);
+          return `
+            <div class="card">
+              <div class="row">
+                <div>
+                  <strong style="font-size:15px;">${a.time}</strong> — ${a.client}
+                  <div style="font-size:13px;color:var(--muted);">${a.service}</div>
+                </div>
+                <div class="row" style="gap:6px;">
+                  <span class="tag">${st ? st.name : ''}</span>
+                  <span class="tag status-${a.status}">${t.status[a.status]}</span>
+                </div>
+              </div>
+              ${state.role === 'staff' ? `
+                <div class="actions">
+                  <button class="btn btn-soft" onclick="ackAppt(${a.id})">${t.ack} ${a.ack ? '✓' : ''}</button>
+                  <button class="btn btn-sage" onclick="startAppt(${a.id})">${t.start}</button>
+                  <button class="btn btn-gold" onclick="finishAppt(${a.id})">${t.finish}</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (state.role === 'management' && state.tab === 'breaks') {
+        html += state.staff.map(s => `
+          <div class="card row">
+            <div><strong>${s.name}</strong> <span class="tag">${t.depts[s.dept]}</span></div>
+            <div class="row" style="gap:6px;">
+              <input style="width:140px;" value="${s.breakSlot}" onchange="updateBreakSlot('${s.id}', this.value)" />
+              <button class="btn btn-sage" onclick="toggleBreak('${s.id}')">${s.onBreak ? t.breakEnd : t.breakStart}</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      if (state.role === 'staff' && state.tab === 'stats') {
+        const me = state.staff.find(s => s.id === state.activeStaffId) || state.staff[0];
+        html += `
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">${t.completed}</div><div class="kpi-val">${me.completed}</div></div>
+            <div class="kpi"><div class="kpi-label">${t.overtime}</div><div class="kpi-val">${me.overtimeMins}</div></div>
+          </div>
+        `;
+      }
+
+      if (state.tab === 'shortages') {
+        const lockedDept = state.role === 'staff'
+          ? (state.staff.find(s => s.id === state.activeStaffId)?.dept || 'nails')
+          : null;
+
+        html += `
+          <form class="card" onsubmit="addShortage(event)">
+            <div style="font-weight:800;margin-bottom:10px;">${t.addShortage}</div>
+            <div class="grid-2">
+              <select class="form-select" name="dept" ${lockedDept ? 'disabled' : ''}>
+                <option value="nails" ${lockedDept === 'nails' ? 'selected' : ''}>${t.depts.nails}</option>
+                <option value="hair" ${lockedDept === 'hair' ? 'selected' : ''}>${t.depts.hair}</option>
+              </select>
+              <input name="qty" placeholder="${t.qty}" required />
+            </div>
+            <input name="item" placeholder="${t.item}" style="margin-top:9px;" required />
+            ${lockedDept ? `<input type="hidden" name="dept" value="${lockedDept}" />` : ''}
+            <label style="display:flex;align-items:center;gap:6px;margin-top:9px;font-size:13px;">
+              <input type="checkbox" name="urgent" style="width:auto;" /> ${t.urgent}
+            </label>
+            <button class="btn btn-sage" style="width:100%;margin-top:10px;" type="submit">${t.addShortage}</button>
+          </form>
+        ` + state.shortages.map(sh => `
+          <div class="card row">
+            <div>
+              <strong>${sh.item}</strong> <span style="color:var(--muted);">×${sh.qty}</span>
+              <div style="margin-top:5px;">
+                <span class="tag">${t.depts[sh.dept]}</span>
+                <span class="tag">${sh.urgent ? t.urgent : t.normal}</span>
+                <span class="tag">${sh.status === 'bought' ? t.bought : t.open}</span>
+              </div>
+            </div>
+            <div class="row" style="gap:6px;">
+              ${state.role !== 'staff' ? `<button class="btn btn-soft" onclick="toggleShortageStatus(${sh.id})">${sh.status === 'bought' ? t.open : t.bought}</button>` : ''}
+              ${state.role === 'owner' ? `<button class="btn btn-danger" onclick="deleteShortage(${sh.id})">✕</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('app').innerHTML = html;
+
+      const tabs = t.tabs[state.role];
+      if (!tabs.some(([k]) => k === state.tab)) state.tab = tabs[0][0];
+      document.getElementById('bottomNav').innerHTML = tabs.map(([key, label]) => `
+        <button class="${state.tab === key ? 'active' : ''}" onclick="state.tab='${key}';save();">${label}</button>
+      `).join('');
+    }
+
+    (function setupInlinePWA() {
+      const manifest = {
+        name: 'SORA BEAUTY | سورا بيوتي',
+        short_name: 'SORA',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#F8F6F2',
+        theme_color: '#3C503C',
+        icons: [{ src: './sora-logo.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      document.getElementById('pwaManifest').href = URL.createObjectURL(blob);
+    })();
+
+    render();
+  </script>
+</body>
+</html>
