@@ -10,38 +10,38 @@
   <meta name="apple-mobile-web-app-title" content="SORA" />
   <link rel="apple-touch-icon" href="./sora-logo.png" />
   <link rel="icon" type="image/png" href="./sora-logo.png" />
-  <link id="pwaManifest" rel="manifest" />
 
   <style>
     :root {
-      --sage: #3C503C; --sage-dark: #263426; --sage-soft: #E9EFE8;
-      --gold: #C8A96E; --gold-soft: #F6EFE1; --cream: #F8F6F2;
-      --card: #FFFFFF; --ink: #1D241D; --muted: #697268;
-      --border: #E5E0D5; --ok: #2E7D5B; --warn: #B67B1F; --busy: #A63A3A;
+      --sage: #3C503C; --sage-dark: #223022; --sage-soft: #E8EFE7;
+      --gold: #C8A96E; --gold-soft: #F6EFE1; --cream: #F7F4EE;
+      --card: #FFFFFF; --ink: #1B221B; --muted: #656E64;
+      --border: #E4DDD0; --ok: #267352; --warn: #B27618; --busy: #A53838;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-    body { margin: 0; background: var(--cream); color: var(--ink); padding-bottom: 96px; }
+    body { margin: 0; background: var(--cream); color: var(--ink); padding-bottom: 104px; }
 
     header {
       position: sticky; top: 0; z-index: 30;
       background: linear-gradient(135deg, var(--sage-dark), var(--sage));
       color: #fff; padding: 12px 16px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      border-bottom: 1.5px solid rgba(200, 169, 110, 0.55);
+      border-bottom: 1.5px solid rgba(200, 169, 110, 0.65);
+      box-shadow: 0 6px 20px rgba(20, 30, 20, 0.14);
     }
     .brand { display: flex; align-items: center; gap: 11px; }
     .brand-logo {
-      width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+      width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
       border: 1.5px solid var(--gold); background: var(--sage-dark);
     }
-    .brand-title { font-weight: 800; font-size: 15px; }
-    .brand-sub { font-size: 11px; color: #E8D9B9; }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 11px; color: #EADCB9; }
 
-    .header-actions { display: flex; align-items: center; gap: 7px; }
-    select, button, input { font-size: 13px; border-radius: 11px; outline: none; }
+    .header-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    select, button, input { font-size: 13px; border-radius: 12px; outline: none; }
     .icon-btn {
       position: relative; background: rgba(255,255,255,0.12); color: #fff;
-      border: 1px solid rgba(200, 169, 110, 0.45); padding: 7px 10px; cursor: pointer;
+      border: 1px solid rgba(200, 169, 110, 0.5); padding: 7px 11px; cursor: pointer;
     }
     .badge-dot {
       position: absolute; top: -5px; inset-inline-end: -5px;
@@ -51,50 +51,64 @@
     }
     .lang-btn {
       background: var(--gold); color: #1A1A1A; border: none;
-      font-weight: 800; padding: 8px 11px; cursor: pointer;
+      font-weight: 800; padding: 8px 12px; cursor: pointer;
     }
 
-    main { max-width: 760px; margin: 16px auto; padding: 0 14px; }
+    main { max-width: 840px; margin: 18px auto; padding: 0 14px; }
     .auth-box {
-      max-width: 420px; margin: 36px auto; background: var(--card);
-      border: 1px solid var(--border); border-radius: 22px; padding: 24px 20px;
-      box-shadow: 0 12px 32px rgba(38,52,38,0.08); text-align: center;
+      max-width: 430px; margin: 34px auto; background: var(--card);
+      border: 1px solid var(--border); border-radius: 24px; padding: 26px 22px;
+      box-shadow: 0 14px 36px rgba(34,48,34,0.08); text-align: center;
     }
-    .auth-box img { width: 74px; height: 74px; border-radius: 50%; border: 2px solid var(--gold); margin-bottom: 10px; }
+    .auth-box img { width: 78px; height: 78px; border-radius: 50%; border: 2px solid var(--gold); margin-bottom: 10px; object-fit: cover; }
     .field { margin-bottom: 10px; text-align: start; }
     input, select.form-select {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
-      background: #FAF9F6; color: var(--ink);
+      width: 100%; padding: 11px 13px; border: 1px solid var(--border);
+      background: #FAF8F4; color: var(--ink);
     }
 
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 18px; padding: 15px; margin-bottom: 12px;
-      box-shadow: 0 4px 16px rgba(38, 52, 38, 0.04);
+      box-shadow: 0 4px 18px rgba(34, 48, 34, 0.04);
     }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    @media (max-width: 540px) { .grid-2 { grid-template-columns: 1fr; } }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 620px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 13px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; border-top: 3px solid var(--gold);
+    }
     .kpi-label { font-size: 12px; color: var(--muted); }
-    .kpi-val { font-size: 22px; font-weight: 800; color: var(--sage-dark); margin-top: 4px; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--sage-dark); margin-top: 5px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
     .tag {
       font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      background: var(--sage-soft); color: var(--sage-dark);
+      background: var(--sage-soft); color: var(--sage-dark); display: inline-block;
     }
+    .tag.gold { background: var(--gold-soft); color: var(--sage-dark); border: 1px solid rgba(200,169,110,0.45); }
     .tag.status-pending { background: #F4EFE4; color: var(--warn); }
     .tag.status-in_progress { background: #FBEAEA; color: var(--busy); }
     .tag.status-completed { background: #E4F3EC; color: var(--ok); }
+    .tag.break-on { background: #FFF2D8; color: var(--warn); }
 
-    .btn { border: none; padding: 9px 13px; font-weight: 700; cursor: pointer; }
+    .btn { border: none; padding: 9px 14px; font-weight: 700; cursor: pointer; }
     .btn-sage { background: var(--sage); color: #fff; }
     .btn-gold { background: var(--gold); color: #191919; }
     .btn-soft { background: #F1EFE9; color: var(--ink); border: 1px solid var(--border); }
     .btn-danger { background: #F9E6E6; color: var(--busy); }
     .actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 11px; }
+
+    .chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+    .chip {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { background: var(--sage); color: #fff; border-color: var(--sage); }
 
     .toast {
       position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
@@ -106,17 +120,17 @@
       z-index: 50; display: none; justify-content: flex-end;
     }
     .drawer {
-      width: min(380px, 92vw); height: 100%; background: var(--cream);
+      width: min(390px, 92vw); height: 100%; background: var(--cream);
       padding: 18px; overflow-y: auto; border-inline-start: 2px solid var(--gold);
     }
     nav.bottom {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
-      background: rgba(255,255,255,0.96); border-top: 1px solid var(--border);
+      background: rgba(255,255,255,0.97); border-top: 1px solid var(--border);
       display: flex; justify-content: space-around; padding: 8px 6px;
     }
     nav.bottom button {
       background: transparent; border: none; color: var(--muted);
-      font-weight: 700; padding: 8px 10px; cursor: pointer; flex: 1;
+      font-weight: 700; padding: 9px 10px; cursor: pointer; flex: 1;
     }
     nav.bottom button.active {
       color: var(--sage-dark); background: var(--gold-soft);
@@ -130,7 +144,7 @@
   <div id="notifBackdrop" class="drawer-backdrop" onclick="if(event.target===this)toggleDrawer(false)">
     <div class="drawer">
       <div class="row" style="margin-bottom:12px;">
-        <h3 id="drawerTitle" style="margin:0;">الإشعارات</h3>
+        <h3 style="margin:0;">الإشعارات</h3>
         <button class="btn btn-soft" onclick="clearNotifs()">مسح</button>
       </div>
       <div id="drawerList"></div>
@@ -142,7 +156,7 @@
       <img class="brand-logo" src="./sora-logo.png" alt="SORA" />
       <div>
         <div class="brand-title">SORA BEAUTY</div>
-        <div class="brand-sub">سورا بيوتي • نظام داخلي</div>
+        <div class="brand-sub">سورا بيوتي • إدارة العمليات والدوام</div>
       </div>
     </div>
     <div class="header-actions">
@@ -177,23 +191,34 @@
       appId: "1:430153145803:web:622e56487c27880669ea4e"
     };
 
-    // ⚠️ تأكدي من مطابقة إيميل الأونر مع قواعد Firestore
     const OWNER_EMAIL = "duljana258@gmail.com".toLowerCase();
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    const SHIFT_END_HOUR = 21;
+    const getDayKey = (d = new Date()) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+
     let state = {
       lang: 'ar',
-      authMode: 'login', // login | signup
-      signupRole: 'management', // management | staff
+      authMode: 'login',
+      signupRole: 'management',
       user: null,
       profile: null,
-      tab: 'schedule',
+      tab: 'dashboard',
+      filterStatus: 'all',
+      searchQuery: '',
+      selectedArchiveDate: '',
       usersList: [],
+      dailyReports: [],
       salon: {
+        lastResetDay: getDayKey(),
+        shiftEndHour: 21,
         appointments: [],
         shortages: [],
         notifications: []
@@ -206,7 +231,6 @@
         dir: 'rtl',
         loginTitle: 'تسجيل الدخول للنظام',
         signupTitle: 'طلب انضمام للنظام',
-        accountType: 'نوع الحساب',
         roleStaff: 'موظفة (أخصائية)',
         roleMgmt: 'إدارة / أونر',
         name: 'الاسم الكامل', email: 'البريد الإلكتروني', pass: 'كلمة المرور',
@@ -219,12 +243,12 @@
         rejectedTitle: 'تم رفض طلب الدخول',
         rejectedDesc: 'يرجى التواصل مع إدارة SORA BEAUTY.',
         tabs: {
-          owner: [['dashboard', 'اللوحة'], ['approvals', 'طلبات الإذن'], ['shortages', 'النواقص']],
-          management: [['schedule', 'المواعيد'], ['approvals', 'طلبات الإذن'], ['shortages', 'النواقص']],
-          staff: [['schedule', 'مواعيدي'], ['shortages', 'نواقص قسمي'], ['stats', 'إنجازاتي']]
+          owner: [['dashboard', 'اللوحة'], ['schedule', 'المواعيد'], ['archives', 'الأرشيف'], ['approvals', 'الطلبات'], ['shortages', 'النواقص']],
+          management: [['schedule', 'المواعيد'], ['archives', 'الأرشيف'], ['approvals', 'الطلبات'], ['shortages', 'النواقص']],
+          staff: [['schedule', 'مواعيدي'], ['stats', 'إنجازاتي والأوفر تايم'], ['shortages', 'نواقص قسمي']]
         },
         status: { pending: 'بانتظار البدء', in_progress: 'جارية الآن', completed: 'مكتملة' },
-        ack: 'تم الاطلاع', start: 'بدأت الخدمة', finish: 'إنهاء الخدمة',
+        ack: 'اطلاع', start: 'بدأت الخدمة', finish: 'إنهاء الخدمة',
         breakStart: 'بدء البريك', breakEnd: 'إنهاء البريك',
         addBooking: 'إضافة موعد جديد', addShortage: 'إضافة نقص للقسم',
         client: 'اسم الزبونة', service: 'الخدمة', item: 'اسم المنتج', qty: 'الكمية',
@@ -236,7 +260,6 @@
         dir: 'ltr',
         loginTitle: 'Staff & Admin Sign In',
         signupTitle: 'Request Access',
-        accountType: 'Account Type',
         roleStaff: 'Staff Specialist',
         roleMgmt: 'Management / Owner',
         name: 'Full Name', email: 'Email Address', pass: 'Password',
@@ -249,12 +272,12 @@
         rejectedTitle: 'Access Denied',
         rejectedDesc: 'Please contact SORA BEAUTY management.',
         tabs: {
-          owner: [['dashboard', 'Dashboard'], ['approvals', 'Approvals'], ['shortages', 'Shortages']],
-          management: [['schedule', 'Bookings'], ['approvals', 'Approvals'], ['shortages', 'Shortages']],
-          staff: [['schedule', 'My Day'], ['shortages', 'Dept Needs'], ['stats', 'My Stats']]
+          owner: [['dashboard', 'Dashboard'], ['schedule', 'Bookings'], ['archives', 'Archives'], ['approvals', 'Approvals'], ['shortages', 'Shortages']],
+          management: [['schedule', 'Bookings'], ['archives', 'Archives'], ['approvals', 'Approvals'], ['shortages', 'Shortages']],
+          staff: [['schedule', 'My Day'], ['stats', 'Achievements & OT'], ['shortages', 'Dept Needs']]
         },
         status: { pending: 'Pending', in_progress: 'In Service', completed: 'Completed' },
-        ack: 'Acknowledged', start: 'Start Service', finish: 'Complete',
+        ack: 'Ack', start: 'Start', finish: 'Complete',
         breakStart: 'Start Break', breakEnd: 'End Break',
         addBooking: 'Add New Booking', addShortage: 'Report Shortage',
         client: 'Client Name', service: 'Service', item: 'Product Name', qty: 'Qty',
@@ -264,25 +287,111 @@
       }
     };
 
+    const fmtMins = (mins = 0) => {
+      const m = Math.max(0, Math.round(mins));
+      const h = Math.floor(m / 60);
+      const rem = m % 60;
+      return h > 0 ? `${h}س ${rem}د` : `${rem}د`;
+    };
+
+    const getLiveBreakMins = (u) => {
+      const base = u.todayBreakMins ?? 0;
+      if (u.onBreak && u.breakStartedAt) {
+        return base + Math.max(0, (Date.now() - u.breakStartedAt) / 60000);
+      }
+      return base;
+    };
+
     window.toast = (msg) => {
       const el = document.getElementById('toast');
       el.textContent = msg; el.style.display = 'block';
-      clearTimeout(window._tt); window._tt = setTimeout(() => el.style.display = 'none', 2800);
+      clearTimeout(window._tt); window._tt = setTimeout(() => el.style.display = 'none', 3000);
     };
     window.toggleLang = () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; render(); };
     window.doLogout = () => signOut(auth);
-    window.switchAuthMode = () => {
-      state.authMode = state.authMode === 'login' ? 'signup' : 'login';
-      render();
-    };
-    window.setSignupRole = (role) => {
-      state.signupRole = role === 'staff' ? 'staff' : 'management';
-      render();
-    };
-    window.setTab = (tabName) => {
-      state.tab = tabName;
-      render();
-    };
+    window.switchAuthMode = () => { state.authMode = state.authMode === 'login' ? 'signup' : 'login'; render(); };
+    window.setSignupRole = (role) => { state.signupRole = role === 'staff' ? 'staff' : 'management'; render(); };
+    window.setTab = (tabName) => { state.tab = tabName; render(); };
+    window.setFilterStatus = (s) => { state.filterStatus = s; render(); };
+    window.setSearch = (q) => { state.searchQuery = q; render(); };
+    window.setArchiveDate = (d) => { state.selectedArchiveDate = d; render(); };
+
+    let resettingDay = false;
+    async function checkAndArchiveDay() {
+      if (resettingDay || !state.user || state.profile?.role === 'staff') return;
+      const todayKey = getDayKey();
+      const prevKey = state.salon.lastResetDay || todayKey;
+      if (prevKey === todayKey) return;
+
+      resettingDay = true;
+      try {
+        const staffList = state.usersList.filter(u => u.role === 'staff');
+        const staffSummaries = staffList.map(u => {
+          const todayCompleted = u.todayCompleted ?? 0;
+          const todayBreakMins = Math.round(getLiveBreakMins(u));
+          const todayOvertimeMins = u.todayOvertimeMins ?? 0;
+          return {
+            uid: u.uid,
+            name: u.name,
+            dept: u.dept,
+            completed: todayCompleted,
+            breakMins: todayBreakMins,
+            overtimeMins: todayOvertimeMins,
+            totalCompleted: u.totalCompleted ?? todayCompleted,
+            totalOvertimeMins: u.totalOvertimeMins ?? todayOvertimeMins,
+            breakLogs: u.todayBreakLogs || [],
+            overtimeLogs: u.todayOvertimeLogs || []
+          };
+        });
+
+        const totalCompleted = staffSummaries.reduce((s, x) => s + x.completed, 0);
+        const totalBreakMins = staffSummaries.reduce((s, x) => s + x.breakMins, 0);
+        const totalOvertimeMins = staffSummaries.reduce((s, x) => s + x.overtimeMins, 0);
+
+        await setDoc(doc(db, 'daily_reports', prevKey), {
+          date: prevKey,
+          savedAt: Date.now(),
+          totalCompleted,
+          totalBreakMins,
+          totalOvertimeMins,
+          completedAppointments: state.salon.appointments.filter(a => a.status === 'completed').length,
+          staff: staffSummaries
+        }, { merge: true });
+
+        for (const u of staffList) {
+          await updateDoc(doc(db, 'users', u.uid), {
+            onBreak: false,
+            breakStartedAt: null,
+            todayCompleted: 0,
+            todayBreakMins: 0,
+            todayOvertimeMins: 0,
+            todayBreakLogs: [],
+            todayOvertimeLogs: []
+          });
+        }
+
+        const reportNotif = {
+          id: Date.now(),
+          targetRole: 'management',
+          textAr: `📊 تقرير إنجازات يوم ${prevKey}: ${totalCompleted} خدمة، بريك ${fmtMins(totalBreakMins)}، أوفر تايم ${fmtMins(totalOvertimeMins)}`,
+          textEn: `📊 Daily report ${prevKey}: ${totalCompleted} completed, break ${fmtMins(totalBreakMins)}, OT ${fmtMins(totalOvertimeMins)}`,
+          read: false
+        };
+
+        await updateSalonData({
+          lastResetDay: todayKey,
+          appointments: state.salon.appointments.filter(a => a.status !== 'completed'),
+          notifications: [reportNotif, ...(state.salon.notifications || [])]
+        });
+
+        state.selectedArchiveDate = prevKey;
+        toast(`تم إرسال وحفظ تقرير ${prevKey} للإدارة وتصفير عدادات اليوم`);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        resettingDay = false;
+      }
+    }
 
     window.handleAuth = async (e) => {
       e.preventDefault();
@@ -304,10 +413,15 @@
             role: isOwner ? 'owner' : 'staff',
             requestedRole,
             status: isOwner ? 'approved' : 'pending',
-            breakSlot: '15:00 - 15:30',
             onBreak: false,
-            completed: 0,
-            overtimeMins: 0,
+            breakStartedAt: null,
+            todayCompleted: 0,
+            todayBreakMins: 0,
+            todayOvertimeMins: 0,
+            todayBreakLogs: [],
+            todayOvertimeLogs: [],
+            totalCompleted: 0,
+            totalOvertimeMins: 0,
             createdAt: Date.now()
           });
         }
@@ -332,6 +446,13 @@
       await setDoc(doc(db, 'salon_data', 'main'), { ...state.salon, ...patch }, { merge: true });
     }
 
+    window.saveShiftEnd = async (e) => {
+      e.preventDefault();
+      const hour = Number(new FormData(e.target).get('shiftEndHour'));
+      await updateSalonData({ shiftEndHour: hour });
+      toast(`تم تحديث نهاية الشفت إلى ${hour}:00`);
+    };
+
     window.addBooking = async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
@@ -339,7 +460,11 @@
       const client = fd.get('client').trim();
       const service = fd.get('service').trim();
       const time = fd.get('time');
-      const appointments = [...state.salon.appointments, { id: Date.now(), staffUid, client, service, time, ack: false, status: 'pending' }];
+      const dept = fd.get('dept') || 'nails';
+      const appointments = [
+        ...state.salon.appointments,
+        { id: Date.now(), staffUid, dept, client, service, time, ack: false, status: 'pending' }
+      ];
       const notifications = [{
         id: Date.now() + 1, targetUid: staffUid,
         textAr: `موعد جديد ${time} - ${client} (${service})`,
@@ -348,39 +473,84 @@
       }, ...state.salon.notifications];
       await updateSalonData({ appointments, notifications });
       e.target.reset();
-      toast(state.lang === 'ar' ? 'تم إرسال الموعد والإشعار فوراً' : 'Booking & notification sent');
+      toast('تم إرسال الموعد والإشعار');
     };
 
     window.setApptState = async (id, action) => {
-      let completedInc = 0, overtimeInc = 0, targetUid = null;
+      let completedInc = 0, overtimeInc = 0, targetUid = null, apptLabel = '';
+      const shiftEnd = Number(state.salon.shiftEndHour || 21);
+
       const appointments = state.salon.appointments.map(a => {
         if (a.id !== id) return a;
         if (action === 'ack') return { ...a, ack: true };
         if (action === 'start') return { ...a, ack: true, status: 'in_progress' };
         if (action === 'finish' && a.status !== 'completed') {
-          completedInc = 1; targetUid = a.staffUid;
+          completedInc = 1;
+          targetUid = a.staffUid;
+          apptLabel = `${a.client} - ${a.service}`;
           const now = new Date();
-          if (now.getHours() >= SHIFT_END_HOUR) {
-            overtimeInc = (now.getHours() - SHIFT_END_HOUR) * 60 + now.getMinutes();
+          if (now.getHours() >= shiftEnd) {
+            overtimeInc = (now.getHours() - shiftEnd) * 60 + now.getMinutes();
           }
           return { ...a, status: 'completed' };
         }
         return a;
       });
+
       await updateSalonData({ appointments });
+
       if (completedInc && targetUid) {
         const st = state.usersList.find(u => u.uid === targetUid);
         if (st) {
+          const otLog = overtimeInc > 0
+            ? [{ id: Date.now(), label: apptLabel, mins: overtimeInc, at: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }) }]
+            : [];
           await updateDoc(doc(db, 'users', targetUid), {
-            completed: (st.completed || 0) + 1,
-            overtimeMins: (st.overtimeMins || 0) + overtimeInc
+            todayCompleted: (st.todayCompleted || 0) + 1,
+            totalCompleted: (st.totalCompleted || 0) + 1,
+            todayOvertimeMins: (st.todayOvertimeMins || 0) + overtimeInc,
+            totalOvertimeMins: (st.totalOvertimeMins || 0) + overtimeInc,
+            todayOvertimeLogs: [...otLog, ...(st.todayOvertimeLogs || [])]
           });
         }
       }
     };
 
-    window.toggleBreak = async (uid, current) => {
-      await updateDoc(doc(db, 'users', uid), { onBreak: !current });
+    window.toggleBreak = async (uid) => {
+      const u = state.usersList.find(x => x.uid === uid) || state.profile;
+      if (!u) return;
+      const now = Date.now();
+      if (!u.onBreak) {
+        await updateDoc(doc(db, 'users', uid), { onBreak: true, breakStartedAt: now });
+        toast('بدأ البريك — يتم الحساب الآن');
+      } else {
+        const mins = u.breakStartedAt ? Math.max(1, Math.round((now - u.breakStartedAt) / 60000)) : 0;
+        const log = [{ id: now, mins, at: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }) }];
+        await updateDoc(doc(db, 'users', uid), {
+          onBreak: false,
+          breakStartedAt: null,
+          todayBreakMins: (u.todayBreakMins || 0) + mins,
+          todayBreakLogs: [...log, ...(u.todayBreakLogs || [])]
+        });
+        toast(`انتهى البريك (+${mins} دقيقة)`);
+      }
+    };
+
+    window.addManualOvertime = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const uid = fd.get('staffUid');
+      const mins = Math.max(1, Number(fd.get('mins')));
+      const note = fd.get('note').trim() || 'تمديد دوام';
+      const u = state.usersList.find(x => x.uid === uid);
+      if (!u) return;
+      await updateDoc(doc(db, 'users', uid), {
+        todayOvertimeMins: (u.todayOvertimeMins || 0) + mins,
+        totalOvertimeMins: (u.totalOvertimeMins || 0) + mins,
+        todayOvertimeLogs: [{ id: Date.now(), label: note, mins, at: 'يدوي' }, ...(u.todayOvertimeLogs || [])]
+      });
+      e.target.reset();
+      toast(`تمت إضافة ${mins} دقيقة أوفر تايم`);
     };
 
     window.addShortage = async (e) => {
@@ -402,18 +572,22 @@
     window.toggleDrawer = (open) => {
       document.getElementById('notifBackdrop').style.display = open ? 'flex' : 'none';
       const list = document.getElementById('drawerList');
-      list.innerHTML = state.salon.notifications.length
-        ? state.salon.notifications.map(n => `<div class="card">${state.lang === 'ar' ? n.textAr : n.textEn}</div>`).join('')
-        : `<div class="card">${state.lang === 'ar' ? 'لا توجد إشعارات' : 'No notifications'}</div>`;
+      const visibleNotifs = (state.salon.notifications || []).filter(n =>
+        !n.targetRole || state.profile?.role !== 'staff'
+      );
+      list.innerHTML = visibleNotifs.length
+        ? visibleNotifs.map(n => `<div class="card">${state.lang === 'ar' ? n.textAr : n.textEn}</div>`).join('')
+        : `<div class="card">لا توجد إشعارات</div>`;
     };
     window.clearNotifs = () => updateSalonData({ notifications: [] });
 
-    let unsubProfile = null, unsubUsers = null, unsubSalon = null;
+    let unsubProfile = null, unsubUsers = null, unsubSalon = null, unsubReports = null;
 
     onAuthStateChanged(auth, async (user) => {
       if (unsubProfile) unsubProfile();
       if (unsubUsers) unsubUsers();
       if (unsubSalon) unsubSalon();
+      if (unsubReports) unsubReports();
 
       state.user = user;
       state.profile = null;
@@ -425,7 +599,10 @@
         await setDoc(userRef, {
           uid: user.uid, name: 'SORA Owner', email: user.email.toLowerCase(),
           dept: 'management', role: 'owner', status: 'approved',
-          completed: 0, overtimeMins: 0, createdAt: Date.now()
+          onBreak: false, breakStartedAt: null,
+          todayCompleted: 0, todayBreakMins: 0, todayOvertimeMins: 0,
+          todayBreakLogs: [], todayOvertimeLogs: [],
+          totalCompleted: 0, totalOvertimeMins: 0, createdAt: Date.now()
         });
       }
 
@@ -436,12 +613,34 @@
           if (!unsubUsers) {
             unsubUsers = onSnapshot(collection(db, 'users'), (qs) => {
               state.usersList = qs.docs.map(d => d.data());
+              checkAndArchiveDay();
               render();
             });
             unsubSalon = onSnapshot(doc(db, 'salon_data', 'main'), (sDoc) => {
-              if (sDoc.exists()) state.salon = { appointments: [], shortages: [], notifications: [], ...sDoc.data() };
+              if (sDoc.exists()) {
+                state.salon = {
+                  lastResetDay: getDayKey(),
+                  shiftEndHour: 21,
+                  appointments: [],
+                  shortages: [],
+                  notifications: [],
+                  ...sDoc.data()
+                };
+              }
+              checkAndArchiveDay();
               render();
             });
+            if (state.profile.role !== 'staff') {
+              unsubReports = onSnapshot(collection(db, 'daily_reports'), (qs) => {
+                state.dailyReports = qs.docs
+                  .map(d => d.data())
+                  .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+                if (!state.selectedArchiveDate && state.dailyReports.length) {
+                  state.selectedArchiveDate = state.dailyReports[0].date;
+                }
+                render();
+              });
+            }
           }
         }
         render();
@@ -461,7 +660,8 @@
       logoutBtn.style.display = state.user ? 'inline-block' : 'none';
       notifBtn.style.display = state.profile?.status === 'approved' ? 'inline-block' : 'none';
       navEl.style.display = state.profile?.status === 'approved' ? 'flex' : 'none';
-      document.getElementById('notifCount').textContent = state.salon.notifications.length;
+      const notifCount = (state.salon.notifications || []).filter(n => !n.targetRole || state.profile?.role !== 'staff').length;
+      document.getElementById('notifCount').textContent = notifCount;
 
       if (!state.user) {
         appEl.innerHTML = `
@@ -529,6 +729,102 @@
         `;
       }
 
+      if (state.tab === 'dashboard' && role === 'owner') {
+        const todayDone = approvedStaff.reduce((s, u) => s + (u.todayCompleted || 0), 0);
+        const totalDone = approvedStaff.reduce((s, u) => s + (u.totalCompleted ?? u.todayCompleted ?? 0), 0);
+        const todayOT = approvedStaff.reduce((s, u) => s + (u.todayOvertimeMins || 0), 0);
+        const totalOT = approvedStaff.reduce((s, u) => s + (u.totalOvertimeMins ?? u.todayOvertimeMins ?? 0), 0);
+        const todayBreak = approvedStaff.reduce((s, u) => s + getLiveBreakMins(u), 0);
+        const activeBreaks = approvedStaff.filter(u => u.onBreak).length;
+
+        html += `
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">إنجازات اليوم</div><div class="kpi-val">${todayDone}</div><div class="kpi-sub">الكلي: ${totalDone} خدمة</div></div>
+            <div class="kpi"><div class="kpi-label">بريك اليوم</div><div class="kpi-val">${fmtMins(todayBreak)}</div><div class="kpi-sub">في بريك الآن: ${activeBreaks}</div></div>
+            <div class="kpi"><div class="kpi-label">أوفر تايم اليوم</div><div class="kpi-val">${fmtMins(todayOT)}</div><div class="kpi-sub">المجموع الكلي: ${fmtMins(totalOT)}</div></div>
+            <div class="kpi"><div class="kpi-label">التقارير المحفوظة</div><div class="kpi-val">${state.dailyReports.length}</div><div class="kpi-sub">يتجدد تلقائياً 12:00 ص</div></div>
+          </div>
+
+          <form class="card row" onsubmit="saveShiftEnd(event)">
+            <div><strong>نهاية الشفت لحساب الأوفر تايم تلقائياً</strong></div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <select class="form-select" name="shiftEndHour" style="width:120px;">
+                ${[19,20,21,22,23].map(h => `<option value="${h}" ${(state.salon.shiftEndHour||21)===h?'selected':''}>${h}:00</option>`).join('')}
+              </select>
+              <button class="btn btn-gold" type="submit">حفظ</button>
+            </div>
+          </form>
+
+          <form class="card" onsubmit="addManualOvertime(event)">
+            <div style="font-weight:800;margin-bottom:10px;">إضافة أوفر تايم يدوي لموظفة</div>
+            <div class="grid-3">
+              <select class="form-select" name="staffUid" required>
+                ${approvedStaff.map(u => `<option value="${u.uid}">${u.name}</option>`).join('')}
+              </select>
+              <input type="number" name="mins" min="1" placeholder="الدقائق" required />
+              <input name="note" placeholder="السبب (اختياري)" />
+            </div>
+            <button class="btn btn-sage" style="width:100%;margin-top:10px;" type="submit">تسجيل الأوفر تايم</button>
+          </form>
+        ` + approvedStaff.map(u => `
+          <div class="card row">
+            <div>
+              <strong>${u.name}</strong>
+              <span class="tag">${t[u.dept] || u.dept}</span>
+              ${u.onBreak ? `<span class="tag break-on">في بريك الآن</span>` : ''}
+            </div>
+            <div style="font-size:13px;">
+              اليوم: <b>${u.todayCompleted || 0}</b> (الكلي: <b>${u.totalCompleted ?? u.todayCompleted ?? 0}</b>) |
+              بريك: <b>${fmtMins(getLiveBreakMins(u))}</b> |
+              أوفر تايم: <b>${fmtMins(u.todayOvertimeMins || 0)}</b> (الكلي: <b>${fmtMins(u.totalOvertimeMins ?? u.todayOvertimeMins ?? 0)}</b>)
+            </div>
+          </div>
+        `).join('');
+      }
+
+      if (state.tab === 'archives' && role !== 'staff') {
+        const dates = state.dailyReports.map(r => r.date);
+        const activeDate = state.selectedArchiveDate || dates[0] || '';
+        const selectedReport = state.dailyReports.find(r => r.date === activeDate);
+
+        html += `
+          <div class="card">
+            <div style="font-weight:800;margin-bottom:8px;">بحث في تقارير الإنجازات بالتاريخ</div>
+            <div class="grid-2">
+              <input type="date" value="${activeDate}" onchange="setArchiveDate(this.value)" />
+              <select class="form-select" onchange="setArchiveDate(this.value)">
+                <option value="">الأيام المحفوظة (${dates.length})</option>
+                ${dates.map(d => `<option value="${d}" ${d===activeDate?'selected':''}>${d}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        `;
+
+        if (selectedReport) {
+          html += `
+            <div class="kpi-grid">
+              <div class="kpi"><div class="kpi-label">تاريخ التقرير</div><div class="kpi-val" style="font-size:18px;">${selectedReport.date}</div></div>
+              <div class="kpi"><div class="kpi-label">إنجازات اليوم</div><div class="kpi-val">${selectedReport.totalCompleted || 0}</div></div>
+              <div class="kpi"><div class="kpi-label">مجموع البريك</div><div class="kpi-val">${fmtMins(selectedReport.totalBreakMins || 0)}</div></div>
+              <div class="kpi"><div class="kpi-label">مجموع الأوفر تايم</div><div class="kpi-val">${fmtMins(selectedReport.totalOvertimeMins || 0)}</div></div>
+            </div>
+          ` + (selectedReport.staff || []).map(s => `
+            <div class="card">
+              <div class="row">
+                <div><strong>${s.name}</strong> <span class="tag">${t[s.dept] || s.dept}</span></div>
+                <div style="font-size:13px;">
+                  إنجاز: <b>${s.completed || 0}</b> |
+                  بريك: <b>${fmtMins(s.breakMins || 0)}</b> |
+                  أوفر تايم: <b>${fmtMins(s.overtimeMins || 0)}</b>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          html += `<div class="card" style="color:var(--muted);">لا يوجد تقرير محفوظ لهذا التاريخ بعد. يتم حفظ التقرير تلقائياً عند الساعة 12:00 منتصف الليل.</div>`;
+        }
+      }
+
       if (state.tab === 'approvals' && role !== 'staff') {
         html += pendingUsers.length ? pendingUsers.map(u => `
           <div class="card">
@@ -536,7 +832,7 @@
               <div>
                 <strong>${u.name}</strong>
                 <span class="tag">${t[u.dept] || u.dept}</span>
-                ${u.requestedRole === 'management' ? `<span class="tag" style="background:var(--gold-soft);color:var(--sage-dark);">${t.roleMgmt}</span>` : ''}
+                ${u.requestedRole === 'management' ? `<span class="tag gold">${t.roleMgmt}</span>` : ''}
                 <div style="font-size:12px;color:var(--muted);margin-top:4px;">${u.email}</div>
               </div>
             </div>
@@ -549,23 +845,6 @@
         `).join('') : `<div class="card">${t.noPending}</div>`;
       }
 
-      if (state.tab === 'dashboard' && role === 'owner') {
-        const totalDone = approvedStaff.reduce((s, u) => s + (u.completed || 0), 0);
-        const totalOT = approvedStaff.reduce((s, u) => s + (u.overtimeMins || 0), 0);
-        html += `
-          <div class="kpi-grid">
-            <div class="kpi"><div class="kpi-label">الموظفات المفعّلات</div><div class="kpi-val">${approvedStaff.length}</div></div>
-            <div class="kpi"><div class="kpi-label">الخدمات المنجزة</div><div class="kpi-val">${totalDone}</div></div>
-            <div class="kpi"><div class="kpi-label">أوفر تايم (دقيقة)</div><div class="kpi-val">${totalOT}</div></div>
-          </div>
-        ` + approvedStaff.map(u => `
-          <div class="card row">
-            <div><strong>${u.name}</strong> <span class="tag">${t[u.dept] || ''}</span></div>
-            <div>منجز: <b>${u.completed || 0}</b> | أوفر تايم: <b>${u.overtimeMins || 0} د</b></div>
-          </div>
-        `).join('');
-      }
-
       if (state.tab === 'schedule') {
         if (role !== 'staff') {
           html += `
@@ -575,27 +854,57 @@
                 <select class="form-select" name="staffUid" required>
                   ${approvedStaff.map(u => `<option value="${u.uid}">${u.name} (${t[u.dept] || ''})</option>`).join('')}
                 </select>
+                <select class="form-select" name="dept">
+                  <option value="nails">${t.nails}</option>
+                  <option value="hair">${t.hair}</option>
+                </select>
                 <input type="time" name="time" value="15:30" required />
                 <input name="client" placeholder="${t.client}" required />
-                <input name="service" placeholder="${t.service}" required />
               </div>
+              <input name="service" placeholder="${t.service}" style="margin-top:9px;" required />
               <button class="btn btn-sage" style="width:100%;margin-top:10px;" type="submit">${t.addBooking}</button>
             </form>
           `;
         } else {
+          const liveBreak = getLiveBreakMins(state.profile);
           html += `
             <div class="card row">
-              <div><strong>${state.profile.name}</strong> <span class="tag">${t[state.profile.dept] || ''}</span></div>
-              <button class="btn btn-gold" onclick="toggleBreak('${state.user.uid}', ${!!state.profile.onBreak})">
+              <div>
+                <strong>${state.profile.name}</strong> <span class="tag">${t[state.profile.dept] || ''}</span>
+                <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+                  إنجاز اليوم: <b>${state.profile.todayCompleted || 0}</b> |
+                  بريك اليوم: <b>${fmtMins(liveBreak)}</b> |
+                  أوفر تايم اليوم: <b>${fmtMins(state.profile.todayOvertimeMins || 0)}</b>
+                </div>
+              </div>
+              <button class="btn btn-gold" onclick="toggleBreak('${state.user.uid}')">
                 ${state.profile.onBreak ? t.breakEnd : t.breakStart}
               </button>
             </div>
           `;
         }
 
-        const list = role === 'staff'
+        html += `
+          <div class="card" style="padding:12px;">
+            <input placeholder="بحث باسم الزبونة أو الخدمة..." value="${state.searchQuery}" oninput="setSearch(this.value)" style="margin-bottom:9px;" />
+            <div class="chips">
+              ${['all','pending','in_progress','completed'].map(s => `
+                <button class="chip ${state.filterStatus===s?'active':''}" onclick="setFilterStatus('${s}')">
+                  ${s==='all'?'الكل':t.status[s]}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const list = (role === 'staff'
           ? state.salon.appointments.filter(a => a.staffUid === state.user.uid)
-          : state.salon.appointments;
+          : state.salon.appointments
+        ).filter(a =>
+          (state.filterStatus === 'all' || a.status === state.filterStatus) &&
+          (!q || a.client.toLowerCase().includes(q) || a.service.toLowerCase().includes(q))
+        );
 
         html += list.sort((a, b) => a.time.localeCompare(b.time)).map(a => {
           const st = state.usersList.find(u => u.uid === a.staffUid);
@@ -614,14 +923,26 @@
               ` : ''}
             </div>
           `;
-        }).join('');
+        }).join('') || `<div class="card" style="color:var(--muted);">لا توجد مواعيد مطابقة</div>`;
       }
 
       if (state.tab === 'stats' && role === 'staff') {
+        const liveBreak = getLiveBreakMins(state.profile);
+        const breakLogs = state.profile.todayBreakLogs || [];
+        const otLogs = state.profile.todayOvertimeLogs || [];
         html += `
           <div class="kpi-grid">
-            <div class="kpi"><div class="kpi-label">الخدمات المنجزة</div><div class="kpi-val">${state.profile.completed || 0}</div></div>
-            <div class="kpi"><div class="kpi-label">أوفر تايم (دقيقة)</div><div class="kpi-val">${state.profile.overtimeMins || 0}</div></div>
+            <div class="kpi"><div class="kpi-label">إنجازات اليوم</div><div class="kpi-val">${state.profile.todayCompleted || 0}</div><div class="kpi-sub">المجموع الكلي: ${state.profile.totalCompleted ?? state.profile.todayCompleted ?? 0}</div></div>
+            <div class="kpi"><div class="kpi-label">بريك اليوم</div><div class="kpi-val">${fmtMins(liveBreak)}</div><div class="kpi-sub">يتصفر 12:00 ص</div></div>
+            <div class="kpi"><div class="kpi-label">أوفر تايم اليوم</div><div class="kpi-val">${fmtMins(state.profile.todayOvertimeMins || 0)}</div><div class="kpi-sub">المجموع الكلي: ${fmtMins(state.profile.totalOvertimeMins ?? state.profile.todayOvertimeMins ?? 0)}</div></div>
+          </div>
+          <div class="card">
+            <strong>سجل بريك اليوم</strong>
+            ${breakLogs.length ? breakLogs.map(b => `<div style="font-size:13px;margin-top:6px;">• ${b.at} — ${b.mins} دقيقة</div>`).join('') : `<div style="font-size:13px;color:var(--muted);margin-top:6px;">لا يوجد سجل بريك اليوم</div>`}
+          </div>
+          <div class="card">
+            <strong>سجل أوفر تايم اليوم</strong>
+            ${otLogs.length ? otLogs.map(o => `<div style="font-size:13px;margin-top:6px;">• ${o.at} — ${o.label} (+${o.mins} د)</div>`).join('') : `<div style="font-size:13px;color:var(--muted);margin-top:6px;">لا يوجد أوفر تايم مسجّل اليوم</div>`}
           </div>
         `;
       }
@@ -649,7 +970,11 @@
           <div class="card row">
             <div>
               <strong>${sh.item}</strong> ×${sh.qty}
-              <div style="margin-top:4px;"><span class="tag">${t[sh.dept] || sh.dept}</span> <span class="tag">${sh.urgent ? t.urgent : t.normal}</span> <span class="tag">${sh.status === 'bought' ? t.bought : t.open}</span></div>
+              <div style="margin-top:4px;">
+                <span class="tag">${t[sh.dept] || sh.dept}</span>
+                <span class="tag ${sh.urgent ? 'status-in_progress' : ''}">${sh.urgent ? t.urgent : t.normal}</span>
+                <span class="tag">${sh.status === 'bought' ? t.bought : t.open}</span>
+              </div>
             </div>
             ${role !== 'staff' ? `<button class="btn btn-soft" onclick="toggleShortage(${sh.id})">${sh.status === 'bought' ? t.open : t.bought}</button>` : ''}
           </div>
@@ -666,6 +991,14 @@
         </button>
       `).join('');
     }
+
+    setInterval(() => {
+      if (state.profile?.status === 'approved') {
+        checkAndArchiveDay();
+        if (state.usersList.some(u => u.onBreak)) render();
+      }
+    }, 30000);
+
     window.render = render;
     render();
   </script>
