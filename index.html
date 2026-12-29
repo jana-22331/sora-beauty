@@ -67,6 +67,10 @@
       width: 100%; padding: 11px 13px; border: 1px solid var(--border);
       background: #FAF8F4; color: var(--ink);
     }
+    input[type="date"] {
+      direction: ltr;
+      text-align: start;
+    }
 
     .card {
       background: var(--card); border: 1px solid var(--border);
@@ -948,7 +952,7 @@
                   ${approvedStaff.map(u => `<option value="${u.uid}">${u.name}</option>`).join('')}
                 </select>
               ` : ''}
-              <input type="date" name="date" value="${state.attendanceDate}" onchange="setAttendanceDate(this.value)" required />
+              <input type="date" dir="ltr" name="date" value="${state.attendanceDate}" onchange="setAttendanceDate(this.value)" required />
               <select class="form-select" name="type">
                 <option value="work">${t.dayType.work}</option>
                 <option value="off">${t.dayType.off}</option>
@@ -988,7 +992,7 @@
           <div class="card">
             <div style="font-weight:800;margin-bottom:8px;">${t.archiveSearchTitle}</div>
             <div class="grid-2">
-              <input type="date" value="${activeDate}" onchange="setArchiveDate(this.value)" />
+              <input type="date" dir="ltr" value="${activeDate}" onchange="setArchiveDate(this.value)" />
               <select class="form-select" onchange="setArchiveDate(this.value)">
                 <option value="">${t.savedDaysOption(dates.length)}</option>
                 ${dates.map(d => `<option value="${d}" ${d===activeDate?'selected':''}>${d}</option>`).join('')}
