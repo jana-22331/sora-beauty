@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="SORA" />
   <link rel="apple-touch-icon" href="./sora-logo.png" />
   <link rel="icon" type="image/png" href="./sora-logo.png" />
+  <link id="pwaManifest" rel="manifest" />
 
   <style>
     :root {
@@ -19,7 +20,7 @@
       --border: #E4DDD0; --ok: #267352; --warn: #B27618; --busy: #A53838;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-    body { margin: 0; background: var(--cream); color: var(--ink); padding-bottom: 104px; }
+    body { margin: 0; background: var(--cream); color: var(--ink); padding-bottom: 108px; }
 
     header {
       position: sticky; top: 0; z-index: 30;
@@ -54,7 +55,7 @@
       font-weight: 800; padding: 8px 12px; cursor: pointer;
     }
 
-    main { max-width: 840px; margin: 18px auto; padding: 0 14px; }
+    main { max-width: 860px; margin: 18px auto; padding: 0 14px; }
     .auth-box {
       max-width: 430px; margin: 34px auto; background: var(--card);
       border: 1px solid var(--border); border-radius: 24px; padding: 26px 22px;
@@ -95,6 +96,9 @@
     .tag.status-in_progress { background: #FBEAEA; color: var(--busy); }
     .tag.status-completed { background: #E4F3EC; color: var(--ok); }
     .tag.break-on { background: #FFF2D8; color: var(--warn); }
+    .tag.day-work { background: #E4F3EC; color: var(--ok); }
+    .tag.day-off { background: #F4EFE4; color: var(--warn); }
+    .tag.day-absent { background: #F9E6E6; color: var(--busy); }
 
     .btn { border: none; padding: 9px 14px; font-weight: 700; cursor: pointer; }
     .btn-sage { background: var(--sage); color: #fff; }
@@ -126,11 +130,11 @@
     nav.bottom {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
       background: rgba(255,255,255,0.97); border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; padding: 8px 6px;
+      display: flex; justify-content: space-around; padding: 8px 6px; overflow-x: auto;
     }
     nav.bottom button {
       background: transparent; border: none; color: var(--muted);
-      font-weight: 700; padding: 9px 10px; cursor: pointer; flex: 1;
+      font-weight: 700; padding: 9px 10px; cursor: pointer; flex: 1; white-space: nowrap;
     }
     nav.bottom button.active {
       color: var(--sage-dark); background: var(--gold-soft);
@@ -193,6 +197,18 @@
 
     const OWNER_EMAIL = "duljana258@gmail.com".toLowerCase();
 
+    const manifestData = {
+      name: "SORA BEAUTY",
+      short_name: "SORA",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#F7F4EE",
+      theme_color: "#3C503C",
+      icons: [{ src: "./sora-logo.png", sizes: "512x512", type: "image/png" }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: "application/json" });
+    document.getElementById("pwaManifest").href = URL.createObjectURL(manifestBlob);
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -214,6 +230,7 @@
       filterStatus: 'all',
       searchQuery: '',
       selectedArchiveDate: '',
+      attendanceDate: getDayKey(),
       usersList: [],
       dailyReports: [],
       salon: {
@@ -230,37 +247,27 @@
       ar: {
         dir: 'rtl',
         brandSub: 'سورا بيوتي • إدارة العمليات والدوام',
-        logout: 'خروج',
-        notifications: 'الإشعارات',
-        clear: 'مسح',
-        noNotifs: 'لا توجد إشعارات',
-        loginTitle: 'تسجيل الدخول للنظام',
-        signupTitle: 'طلب انضمام للنظام',
-        roleStaff: 'موظفة (أخصائية)',
-        roleMgmt: 'إدارة / أونر',
+        logout: 'خروج', notifications: 'الإشعارات', clear: 'مسح', noNotifs: 'لا توجد إشعارات',
+        loginTitle: 'تسجيل الدخول للنظام', signupTitle: 'طلب انضمام للنظام',
+        roleStaff: 'موظفة (أخصائية)', roleMgmt: 'إدارة / أونر',
         name: 'الاسم الكامل', email: 'البريد الإلكتروني', pass: 'كلمة المرور',
         dept: 'القسم', management: 'إدارة', nails: 'أظافر', hair: 'شعر',
         loginBtn: 'دخول', signupBtn: 'إرسال طلب الإذن',
-        switchToSignup: 'حساب جديد؟ اطلبي إذن دخول',
-        switchToLogin: 'لديك حساب؟ تسجيل الدخول',
+        switchToSignup: 'حساب جديد؟ اطلبي إذن دخول', switchToLogin: 'لديك حساب؟ تسجيل الدخول',
         pendingTitle: 'طلبك قيد المراجعة',
         pendingDesc: 'تم إرسال طلب انضمامك للإدارة. سيفتح التطبيق تلقائياً فور الضغط على "سماح".',
-        rejectedTitle: 'تم رفض طلب الدخول',
-        rejectedDesc: 'يرجى التواصل مع إدارة SORA BEAUTY.',
-        pendingBanner: (n) => `🔔 يوجد ${n} طلب انضمام بانتظار موافقتك`,
-        review: 'مراجعة',
+        rejectedTitle: 'تم رفض طلب الدخول', rejectedDesc: 'يرجى التواصل مع إدارة SORA BEAUTY.',
+        pendingBanner: (n) => `🔔 يوجد ${n} طلب انضمام بانتظار موافقتك`, review: 'مراجعة',
         tabs: {
-          owner: [['dashboard', 'اللوحة'], ['schedule', 'المواعيد'], ['archives', 'الأرشيف'], ['approvals', 'الطلبات'], ['shortages', 'النواقص']],
-          management: [['schedule', 'المواعيد'], ['archives', 'الأرشيف'], ['approvals', 'الطلبات'], ['shortages', 'النواقص']],
-          staff: [['schedule', 'مواعيدي'], ['stats', 'إنجازاتي والأوفر تايم'], ['shortages', 'نواقص قسمي']]
+          owner: [['dashboard', 'اللوحة'], ['schedule', 'المواعيد'], ['attendance', 'الدوام والأوف'], ['archives', 'الأرشيف'], ['approvals', 'الطلبات'], ['shortages', 'النواقص']],
+          management: [['schedule', 'المواعيد'], ['attendance', 'الدوام والأوف'], ['archives', 'الأرشيف'], ['approvals', 'الطلبات'], ['shortages', 'النواقص']],
+          staff: [['schedule', 'مواعيدي'], ['stats', 'إنجازاتي والأوفر تايم'], ['attendance', 'أيامي والأوف'], ['shortages', 'نواقص قسمي']]
         },
         status: { pending: 'بانتظار البدء', in_progress: 'جارية الآن', completed: 'مكتملة' },
-        all: 'الكل',
-        searchBookings: 'بحث باسم الزبونة أو الخدمة...',
-        noBookings: 'لا توجد مواعيد مطابقة',
-        ack: 'اطلاع', start: 'بدأت الخدمة', finish: 'إنهاء الخدمة',
-        breakStart: 'بدء البريك', breakEnd: 'إنهاء البريك',
-        onBreakNow: 'في بريك الآن',
+        dayType: { work: 'يوم عمل', off: 'أوف داي', absent: 'غياب', unrecorded: 'غير مسجّل' },
+        all: 'الكل', searchBookings: 'بحث باسم الزبونة أو الخدمة...', noBookings: 'لا توجد مواعيد مطابقة',
+        ack: 'اطلاع', start: 'بدأت الخدمة', finish: 'إنهاء الخدمة', delete: 'حذف',
+        breakStart: 'بدء البريك', breakEnd: 'إنهاء البريك', onBreakNow: 'في بريك الآن',
         addBooking: 'إضافة موعد جديد', addShortage: 'إضافة نقص للقسم',
         client: 'اسم الزبونة', service: 'الخدمة', item: 'اسم المنتج', qty: 'الكمية',
         allowStaff: 'سماح (موظفة)', allowMgmt: 'سماح (إدارة)', reject: 'رفض',
@@ -272,63 +279,54 @@
         kpiReports: 'التقارير المحفوظة', kpiResetSub: 'يتجدد تلقائياً 12:00 ص',
         shiftEndLabel: 'نهاية الشفت لحساب الأوفر تايم تلقائياً', save: 'حفظ',
         manualOTTitle: 'إضافة أوفر تايم يدوي لموظفة', minsPlaceholder: 'الدقائق',
-        reasonPlaceholder: 'السبب (اختياري)', recordOT: 'تسجيل الأوفر تايم',
-        manualTag: 'يدوي',
+        reasonPlaceholder: 'السبب (اختياري)', recordOT: 'تسجيل الأوفر تايم', manualTag: 'يدوي',
         todayLbl: 'اليوم', totalLbl: 'الكلي', breakLbl: 'بريك', otLbl: 'أوفر تايم',
-        archiveSearchTitle: 'بحث في تقارير الإنجازات بالتاريخ',
-        savedDaysOption: (n) => `الأيام المحفوظة (${n})`,
+        archiveSearchTitle: 'بحث في تقارير الإنجازات بالتاريخ', savedDaysOption: (n) => `الأيام المحفوظة (${n})`,
         reportDate: 'تاريخ التقرير', totalBreak: 'مجموع البريك', totalOT: 'مجموع الأوفر تايم',
+        copyReport: 'نسخ التقرير', exportCsv: 'تصدير CSV',
         noArchiveForDate: 'لا يوجد تقرير محفوظ لهذا التاريخ بعد. يتم حفظ التقرير تلقائياً عند الساعة 12:00 منتصف الليل.',
         todayDoneLbl: 'إنجاز اليوم', todayBreakLbl: 'بريك اليوم', todayOTLbl: 'أوفر تايم اليوم',
         resetMidnightSub: 'يتصفر 12:00 ص',
         breakLogTitle: 'سجل بريك اليوم', noBreakLog: 'لا يوجد سجل بريك اليوم',
         otLogTitle: 'سجل أوفر تايم اليوم', noOTLog: 'لا يوجد أوفر تايم مسجّل اليوم',
-        minsUnit: (m) => `${m} دقيقة`,
-        hrShort: 'س', minShort: 'د',
-        toastApproved: 'تم السماح بالدخول',
-        toastShiftSaved: (h) => `تم تحديث نهاية الشفت إلى ${h}:00`,
-        toastBookingSent: 'تم إرسال الموعد والإشعار',
-        toastBreakStart: 'بدأ البريك — يتم الحساب الآن',
-        toastBreakEnd: (m) => `انتهى البريك (+${m} دقيقة)`,
-        toastOTAdded: (m) => `تمت إضافة ${m} دقيقة أوفر تايم`,
+        minsUnit: (m) => `${m} دقيقة`, hrShort: 'س', minShort: 'د',
+        attendanceTitle: 'تسجيل أيام العمل والأوف داي',
+        workDays: 'أيام العمل', offDays: 'أيام الأوف داي', absentDays: 'أيام الغياب',
+        notePlaceholder: 'ملاحظة (اختياري)', recordBtn: 'تسجيل',
+        offWarning: (name, date) => `تنبيه: ${name} مسجّلة أوف داي في ${date} — تم إضافة الموعد`,
+        toastApproved: 'تم السماح بالدخول', toastShiftSaved: (h) => `تم تحديث نهاية الشفت إلى ${h}:00`,
+        toastBookingSent: 'تم إرسال الموعد والإشعار', toastBreakStart: 'بدأ البريك — يتم الحساب الآن',
+        toastBreakEnd: (m) => `انتهى البريك (+${m} دقيقة)`, toastOTAdded: (m) => `تمت إضافة ${m} دقيقة أوفر تايم`,
         toastDayArchived: (d) => `تم إرسال وحفظ تقرير ${d} للإدارة وتصفير عدادات اليوم`,
+        toastAttendanceSaved: (name, date) => `تم تسجيل حالة ${name} ليوم ${date}`,
+        toastCopied: 'تم نسخ التقرير', toastDeleted: 'تم الحذف',
         notifNewBooking: (time, client, service) => `موعد جديد ${time} - ${client} (${service})`,
         notifReport: (date, done, brk, ot) => `📊 تقرير إنجازات يوم ${date}: ${done} خدمة، بريك ${brk}، أوفر تايم ${ot}`
       },
       en: {
         dir: 'ltr',
         brandSub: 'SORA BEAUTY • Operations & Shift Hub',
-        logout: 'Logout',
-        notifications: 'Notifications',
-        clear: 'Clear',
-        noNotifs: 'No notifications',
-        loginTitle: 'Staff & Admin Sign In',
-        signupTitle: 'Request Access',
-        roleStaff: 'Staff Specialist',
-        roleMgmt: 'Management / Owner',
+        logout: 'Logout', notifications: 'Notifications', clear: 'Clear', noNotifs: 'No notifications',
+        loginTitle: 'Staff & Admin Sign In', signupTitle: 'Request Access',
+        roleStaff: 'Staff Specialist', roleMgmt: 'Management / Owner',
         name: 'Full Name', email: 'Email Address', pass: 'Password',
         dept: 'Department', management: 'Management', nails: 'Nails', hair: 'Hair',
         loginBtn: 'Sign In', signupBtn: 'Send Access Request',
-        switchToSignup: 'New here? Request access',
-        switchToLogin: 'Already have an account? Sign In',
+        switchToSignup: 'New here? Request access', switchToLogin: 'Already have an account? Sign In',
         pendingTitle: 'Approval Pending',
         pendingDesc: 'Your access request was sent to management. The app will unlock automatically once approved.',
-        rejectedTitle: 'Access Denied',
-        rejectedDesc: 'Please contact SORA BEAUTY management.',
-        pendingBanner: (n) => `🔔 ${n} access request(s) waiting for approval`,
-        review: 'Review',
+        rejectedTitle: 'Access Denied', rejectedDesc: 'Please contact SORA BEAUTY management.',
+        pendingBanner: (n) => `🔔 ${n} access request(s) waiting for approval`, review: 'Review',
         tabs: {
-          owner: [['dashboard', 'Dashboard'], ['schedule', 'Bookings'], ['archives', 'Archives'], ['approvals', 'Approvals'], ['shortages', 'Shortages']],
-          management: [['schedule', 'Bookings'], ['archives', 'Archives'], ['approvals', 'Approvals'], ['shortages', 'Shortages']],
-          staff: [['schedule', 'My Day'], ['stats', 'Achievements & OT'], ['shortages', 'Dept Needs']]
+          owner: [['dashboard', 'Dashboard'], ['schedule', 'Bookings'], ['attendance', 'Work & Off'], ['archives', 'Archives'], ['approvals', 'Approvals'], ['shortages', 'Shortages']],
+          management: [['schedule', 'Bookings'], ['attendance', 'Work & Off'], ['archives', 'Archives'], ['approvals', 'Approvals'], ['shortages', 'Shortages']],
+          staff: [['schedule', 'My Day'], ['stats', 'Achievements & OT'], ['attendance', 'Work & Off'], ['shortages', 'Dept Needs']]
         },
         status: { pending: 'Pending', in_progress: 'In Service', completed: 'Completed' },
-        all: 'All',
-        searchBookings: 'Search client or service...',
-        noBookings: 'No matching bookings',
-        ack: 'Ack', start: 'Start', finish: 'Complete',
-        breakStart: 'Start Break', breakEnd: 'End Break',
-        onBreakNow: 'On break now',
+        dayType: { work: 'Work Day', off: 'Off Day', absent: 'Absent', unrecorded: 'Unrecorded' },
+        all: 'All', searchBookings: 'Search client or service...', noBookings: 'No matching bookings',
+        ack: 'Ack', start: 'Start', finish: 'Complete', delete: 'Delete',
+        breakStart: 'Start Break', breakEnd: 'End Break', onBreakNow: 'On break now',
         addBooking: 'Add New Booking', addShortage: 'Report Shortage',
         client: 'Client Name', service: 'Service', item: 'Product Name', qty: 'Qty',
         allowStaff: 'Allow (Staff)', allowMgmt: 'Allow (Management)', reject: 'Reject',
@@ -340,26 +338,27 @@
         kpiReports: 'Saved Reports', kpiResetSub: 'Auto-resets at 12:00 AM',
         shiftEndLabel: 'Shift end time for automatic overtime', save: 'Save',
         manualOTTitle: 'Add manual overtime for staff', minsPlaceholder: 'Minutes',
-        reasonPlaceholder: 'Reason (optional)', recordOT: 'Record Overtime',
-        manualTag: 'Manual',
+        reasonPlaceholder: 'Reason (optional)', recordOT: 'Record Overtime', manualTag: 'Manual',
         todayLbl: 'Today', totalLbl: 'Total', breakLbl: 'Break', otLbl: 'OT',
-        archiveSearchTitle: 'Search achievement reports by date',
-        savedDaysOption: (n) => `Saved days (${n})`,
+        archiveSearchTitle: 'Search achievement reports by date', savedDaysOption: (n) => `Saved days (${n})`,
         reportDate: 'Report Date', totalBreak: 'Total Break', totalOT: 'Total Overtime',
+        copyReport: 'Copy Report', exportCsv: 'Export CSV',
         noArchiveForDate: 'No report saved for this date yet. Reports are archived automatically at 12:00 AM.',
         todayDoneLbl: 'Today Done', todayBreakLbl: 'Today Break', todayOTLbl: 'Today OT',
         resetMidnightSub: 'Resets at 12:00 AM',
         breakLogTitle: "Today's Break Log", noBreakLog: 'No breaks logged today',
         otLogTitle: "Today's Overtime Log", noOTLog: 'No overtime logged today',
-        minsUnit: (m) => `${m} mins`,
-        hrShort: 'h', minShort: 'm',
-        toastApproved: 'Access granted',
-        toastShiftSaved: (h) => `Shift end updated to ${h}:00`,
-        toastBookingSent: 'Booking & notification sent',
-        toastBreakStart: 'Break started — timer running',
-        toastBreakEnd: (m) => `Break ended (+${m} mins)`,
-        toastOTAdded: (m) => `Added ${m} overtime mins`,
+        minsUnit: (m) => `${m} mins`, hrShort: 'h', minShort: 'm',
+        attendanceTitle: 'Work Days & Off-Day Log',
+        workDays: 'Work Days', offDays: 'Off Days', absentDays: 'Absent Days',
+        notePlaceholder: 'Note (optional)', recordBtn: 'Save',
+        offWarning: (name, date) => `Notice: ${name} is marked Off Day on ${date} — booking added`,
+        toastApproved: 'Access granted', toastShiftSaved: (h) => `Shift end updated to ${h}:00`,
+        toastBookingSent: 'Booking & notification sent', toastBreakStart: 'Break started — timer running',
+        toastBreakEnd: (m) => `Break ended (+${m} mins)`, toastOTAdded: (m) => `Added ${m} overtime mins`,
         toastDayArchived: (d) => `Archived ${d} report to management & reset daily counters`,
+        toastAttendanceSaved: (name, date) => `Saved ${name} attendance for ${date}`,
+        toastCopied: 'Report copied', toastDeleted: 'Deleted',
         notifNewBooking: (time, client, service) => `New booking ${time} - ${client} (${service})`,
         notifReport: (date, done, brk, ot) => `📊 Daily report ${date}: ${done} completed, break ${brk}, OT ${ot}`
       }
@@ -375,16 +374,23 @@
 
     const getLiveBreakMins = (u) => {
       const base = u.todayBreakMins ?? 0;
-      if (u.onBreak && u.breakStartedAt) {
-        return base + Math.max(0, (Date.now() - u.breakStartedAt) / 60000);
-      }
+      if (u.onBreak && u.breakStartedAt) return base + Math.max(0, (Date.now() - u.breakStartedAt) / 60000);
       return base;
+    };
+
+    const countAttendance = (u) => {
+      const logs = u.attendanceLogs || [];
+      return {
+        work: logs.filter(x => x.type === 'work').length,
+        off: logs.filter(x => x.type === 'off').length,
+        absent: logs.filter(x => x.type === 'absent').length
+      };
     };
 
     window.toast = (msg) => {
       const el = document.getElementById('toast');
       el.textContent = msg; el.style.display = 'block';
-      clearTimeout(window._tt); window._tt = setTimeout(() => el.style.display = 'none', 3000);
+      clearTimeout(window._tt); window._tt = setTimeout(() => el.style.display = 'none', 3200);
     };
     window.toggleLang = () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; render(); };
     window.doLogout = () => signOut(auth);
@@ -394,6 +400,7 @@
     window.setFilterStatus = (s) => { state.filterStatus = s; render(); };
     window.setSearch = (q) => { state.searchQuery = q; render(); };
     window.setArchiveDate = (d) => { state.selectedArchiveDate = d; render(); };
+    window.setAttendanceDate = (d) => { state.attendanceDate = d || getDayKey(); render(); };
 
     let resettingDay = false;
     async function checkAndArchiveDay() {
@@ -409,17 +416,13 @@
           const todayCompleted = u.todayCompleted ?? 0;
           const todayBreakMins = Math.round(getLiveBreakMins(u));
           const todayOvertimeMins = u.todayOvertimeMins ?? 0;
+          const dayAtt = (u.attendanceLogs || []).find(x => x.date === prevKey)?.type || 'unrecorded';
           return {
-            uid: u.uid,
-            name: u.name,
-            dept: u.dept,
-            completed: todayCompleted,
-            breakMins: todayBreakMins,
-            overtimeMins: todayOvertimeMins,
+            uid: u.uid, name: u.name, dept: u.dept, dayStatus: dayAtt,
+            completed: todayCompleted, breakMins: todayBreakMins, overtimeMins: todayOvertimeMins,
             totalCompleted: u.totalCompleted ?? todayCompleted,
             totalOvertimeMins: u.totalOvertimeMins ?? todayOvertimeMins,
-            breakLogs: u.todayBreakLogs || [],
-            overtimeLogs: u.todayOvertimeLogs || []
+            breakLogs: u.todayBreakLogs || [], overtimeLogs: u.todayOvertimeLogs || []
           };
         });
 
@@ -428,30 +431,21 @@
         const totalOvertimeMins = staffSummaries.reduce((s, x) => s + x.overtimeMins, 0);
 
         await setDoc(doc(db, 'daily_reports', prevKey), {
-          date: prevKey,
-          savedAt: Date.now(),
-          totalCompleted,
-          totalBreakMins,
-          totalOvertimeMins,
+          date: prevKey, savedAt: Date.now(), totalCompleted, totalBreakMins, totalOvertimeMins,
           completedAppointments: state.salon.appointments.filter(a => a.status === 'completed').length,
           staff: staffSummaries
         }, { merge: true });
 
         for (const u of staffList) {
           await updateDoc(doc(db, 'users', u.uid), {
-            onBreak: false,
-            breakStartedAt: null,
-            todayCompleted: 0,
-            todayBreakMins: 0,
-            todayOvertimeMins: 0,
-            todayBreakLogs: [],
-            todayOvertimeLogs: []
+            onBreak: false, breakStartedAt: null,
+            todayCompleted: 0, todayBreakMins: 0, todayOvertimeMins: 0,
+            todayBreakLogs: [], todayOvertimeLogs: []
           });
         }
 
         const reportNotif = {
-          id: Date.now(),
-          targetRole: 'management',
+          id: Date.now(), targetRole: 'management',
           textAr: L.ar.notifReport(prevKey, totalCompleted, fmtMins(totalBreakMins), fmtMins(totalOvertimeMins)),
           textEn: L.en.notifReport(prevKey, totalCompleted, fmtMins(totalBreakMins), fmtMins(totalOvertimeMins)),
           read: false
@@ -472,6 +466,24 @@
       }
     }
 
+    window.recordAttendance = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const uid = state.profile.role === 'staff' ? state.user.uid : fd.get('staffUid');
+      const date = fd.get('date') || state.attendanceDate || getDayKey();
+      const type = fd.get('type');
+      const note = (fd.get('note') || '').trim();
+      const u = state.usersList.find(x => x.uid === uid) || state.profile;
+      if (!u) return;
+
+      const filtered = (u.attendanceLogs || []).filter(x => x.date !== date);
+      const nextLogs = [{ date, type, note, updatedAt: Date.now() }, ...filtered]
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      await updateDoc(doc(db, 'users', uid), { attendanceLogs: nextLogs });
+      toast(L[state.lang].toastAttendanceSaved(u.name, date));
+    };
+
     window.handleAuth = async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
@@ -485,22 +497,14 @@
           const isOwner = email === OWNER_EMAIL;
           const requestedRole = isOwner ? 'owner' : (fd.get('accountType') === 'staff' ? 'staff' : 'management');
           await setDoc(doc(db, 'users', cred.user.uid), {
-            uid: cred.user.uid,
-            name: fd.get('name').trim(),
-            email,
+            uid: cred.user.uid, name: fd.get('name').trim(), email,
             dept: requestedRole === 'staff' ? (fd.get('dept') || 'nails') : 'management',
-            role: isOwner ? 'owner' : 'staff',
-            requestedRole,
+            role: isOwner ? 'owner' : 'staff', requestedRole,
             status: isOwner ? 'approved' : 'pending',
-            onBreak: false,
-            breakStartedAt: null,
-            todayCompleted: 0,
-            todayBreakMins: 0,
-            todayOvertimeMins: 0,
-            todayBreakLogs: [],
-            todayOvertimeLogs: [],
-            totalCompleted: 0,
-            totalOvertimeMins: 0,
+            onBreak: false, breakStartedAt: null,
+            todayCompleted: 0, todayBreakMins: 0, todayOvertimeMins: 0,
+            todayBreakLogs: [], todayOvertimeLogs: [],
+            totalCompleted: 0, totalOvertimeMins: 0, attendanceLogs: [],
             createdAt: Date.now()
           });
         }
@@ -511,15 +515,11 @@
 
     window.approveUser = async (uid, role) => {
       await updateDoc(doc(db, 'users', uid), {
-        status: 'approved',
-        role,
-        dept: role === 'staff' ? 'nails' : 'management'
+        status: 'approved', role, dept: role === 'staff' ? 'nails' : 'management'
       });
       toast(L[state.lang].toastApproved);
     };
-    window.rejectUser = async (uid) => {
-      await updateDoc(doc(db, 'users', uid), { status: 'rejected' });
-    };
+    window.rejectUser = async (uid) => updateDoc(doc(db, 'users', uid), { status: 'rejected' });
 
     async function updateSalonData(patch) {
       await setDoc(doc(db, 'salon_data', 'main'), { ...state.salon, ...patch }, { merge: true });
@@ -540,6 +540,8 @@
       const service = fd.get('service').trim();
       const time = fd.get('time');
       const dept = fd.get('dept') || 'nails';
+      const todayKey = getDayKey();
+
       const appointments = [
         ...state.salon.appointments,
         { id: Date.now(), staffUid, dept, client, service, time, ack: false, status: 'pending' }
@@ -550,9 +552,19 @@
         textEn: L.en.notifNewBooking(time, client, service),
         read: false
       }, ...state.salon.notifications];
+
       await updateSalonData({ appointments, notifications });
       e.target.reset();
-      toast(L[state.lang].toastBookingSent);
+
+      const st = state.usersList.find(u => u.uid === staffUid);
+      const isOff = (st?.attendanceLogs || []).some(x => x.date === todayKey && x.type === 'off');
+      toast(isOff ? L[state.lang].offWarning(st.name, todayKey) : L[state.lang].toastBookingSent);
+    };
+
+    window.deleteBooking = async (id) => {
+      const appointments = state.salon.appointments.filter(a => a.id !== id);
+      await updateSalonData({ appointments });
+      toast(L[state.lang].toastDeleted);
     };
 
     window.setApptState = async (id, action) => {
@@ -564,13 +576,9 @@
         if (action === 'ack') return { ...a, ack: true };
         if (action === 'start') return { ...a, ack: true, status: 'in_progress' };
         if (action === 'finish' && a.status !== 'completed') {
-          completedInc = 1;
-          targetUid = a.staffUid;
-          apptLabel = `${a.client} - ${a.service}`;
+          completedInc = 1; targetUid = a.staffUid; apptLabel = `${a.client} - ${a.service}`;
           const now = new Date();
-          if (now.getHours() >= shiftEnd) {
-            overtimeInc = (now.getHours() - shiftEnd) * 60 + now.getMinutes();
-          }
+          if (now.getHours() >= shiftEnd) overtimeInc = (now.getHours() - shiftEnd) * 60 + now.getMinutes();
           return { ...a, status: 'completed' };
         }
         return a;
@@ -606,8 +614,7 @@
         const mins = u.breakStartedAt ? Math.max(1, Math.round((now - u.breakStartedAt) / 60000)) : 0;
         const log = [{ id: now, mins, at: new Date().toLocaleTimeString(state.lang === 'ar' ? 'ar-SA' : 'en-US', { hour: '2-digit', minute: '2-digit' }) }];
         await updateDoc(doc(db, 'users', uid), {
-          onBreak: false,
-          breakStartedAt: null,
+          onBreak: false, breakStartedAt: null,
           todayBreakMins: (u.todayBreakMins || 0) + mins,
           todayBreakLogs: [...log, ...(u.todayBreakLogs || [])]
         });
@@ -648,6 +655,39 @@
       await updateSalonData({ shortages });
     };
 
+    window.deleteShortage = async (id) => {
+      const shortages = state.salon.shortages.filter(s => s.id !== id);
+      await updateSalonData({ shortages });
+      toast(L[state.lang].toastDeleted);
+    };
+
+    window.copyArchiveReport = async (date) => {
+      const r = state.dailyReports.find(x => x.date === date);
+      if (!r) return;
+      const lines = [
+        `SORA BEAUTY - ${r.date}`,
+        `Completed: ${r.totalCompleted || 0} | Break: ${fmtMins(r.totalBreakMins || 0)} | OT: ${fmtMins(r.totalOvertimeMins || 0)}`,
+        ...(r.staff || []).map(s => `- ${s.name}: ${s.completed || 0} done, break ${fmtMins(s.breakMins || 0)}, OT ${fmtMins(s.overtimeMins || 0)}`)
+      ];
+      await navigator.clipboard?.writeText(lines.join('\n'));
+      toast(L[state.lang].toastCopied);
+    };
+
+    window.exportArchiveCsv = (date) => {
+      const r = state.dailyReports.find(x => x.date === date);
+      if (!r) return;
+      const rows = [
+        ['Date', 'Staff', 'Dept', 'DayStatus', 'Completed', 'BreakMins', 'OvertimeMins'],
+        ...(r.staff || []).map(s => [r.date, s.name, s.dept, s.dayStatus || '', s.completed || 0, s.breakMins || 0, s.overtimeMins || 0])
+      ];
+      const csv = rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `sora-report-${r.date}.csv`;
+      a.click();
+    };
+
     window.toggleDrawer = (open) => {
       const t = L[state.lang];
       document.getElementById('notifBackdrop').style.display = open ? 'flex' : 'none';
@@ -655,7 +695,7 @@
       document.getElementById('clearNotifsBtn').textContent = t.clear;
       const list = document.getElementById('drawerList');
       const visibleNotifs = (state.salon.notifications || []).filter(n =>
-        !n.targetRole || state.profile?.role !== 'staff'
+        state.profile?.role === 'staff' ? n.targetUid === state.user?.uid : true
       );
       list.innerHTML = visibleNotifs.length
         ? visibleNotifs.map(n => `<div class="card">${state.lang === 'ar' ? n.textAr : n.textEn}</div>`).join('')
@@ -684,7 +724,8 @@
           onBreak: false, breakStartedAt: null,
           todayCompleted: 0, todayBreakMins: 0, todayOvertimeMins: 0,
           todayBreakLogs: [], todayOvertimeLogs: [],
-          totalCompleted: 0, totalOvertimeMins: 0, createdAt: Date.now()
+          totalCompleted: 0, totalOvertimeMins: 0, attendanceLogs: [],
+          createdAt: Date.now()
         });
       }
 
@@ -701,12 +742,8 @@
             unsubSalon = onSnapshot(doc(db, 'salon_data', 'main'), (sDoc) => {
               if (sDoc.exists()) {
                 state.salon = {
-                  lastResetDay: getDayKey(),
-                  shiftEndHour: 21,
-                  appointments: [],
-                  shortages: [],
-                  notifications: [],
-                  ...sDoc.data()
+                  lastResetDay: getDayKey(), shiftEndHour: 21,
+                  appointments: [], shortages: [], notifications: [], ...sDoc.data()
                 };
               }
               checkAndArchiveDay();
@@ -714,12 +751,8 @@
             });
             if (state.profile.role !== 'staff') {
               unsubReports = onSnapshot(collection(db, 'daily_reports'), (qs) => {
-                state.dailyReports = qs.docs
-                  .map(d => d.data())
-                  .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-                if (!state.selectedArchiveDate && state.dailyReports.length) {
-                  state.selectedArchiveDate = state.dailyReports[0].date;
-                }
+                state.dailyReports = qs.docs.map(d => d.data()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+                if (!state.selectedArchiveDate && state.dailyReports.length) state.selectedArchiveDate = state.dailyReports[0].date;
                 render();
               });
             }
@@ -746,7 +779,9 @@
       logoutBtn.style.display = state.user ? 'inline-block' : 'none';
       notifBtn.style.display = state.profile?.status === 'approved' ? 'inline-block' : 'none';
       navEl.style.display = state.profile?.status === 'approved' ? 'flex' : 'none';
-      const notifCount = (state.salon.notifications || []).filter(n => !n.targetRole || state.profile?.role !== 'staff').length;
+      const notifCount = (state.salon.notifications || []).filter(n =>
+        state.profile?.role === 'staff' ? n.targetUid === state.user?.uid : true
+      ).length;
       document.getElementById('notifCount').textContent = notifCount;
 
       if (!state.user) {
@@ -792,9 +827,7 @@
           <div class="auth-box">
             <img src="./sora-logo.png" alt="SORA" />
             <h3>${rejected ? t.rejectedTitle : t.pendingTitle}</h3>
-            <p style="color:var(--muted);font-size:14px;line-height:1.6;">
-              ${rejected ? t.rejectedDesc : t.pendingDesc}
-            </p>
+            <p style="color:var(--muted);font-size:14px;line-height:1.6;">${rejected ? t.rejectedDesc : t.pendingDesc}</p>
             <div class="tag">${state.user.email}</div>
           </div>
         `;
@@ -852,20 +885,68 @@
             </div>
             <button class="btn btn-sage" style="width:100%;margin-top:10px;" type="submit">${t.recordOT}</button>
           </form>
-        ` + approvedStaff.map(u => `
-          <div class="card row">
-            <div>
-              <strong>${u.name}</strong>
-              <span class="tag">${t[u.dept] || u.dept}</span>
-              ${u.onBreak ? `<span class="tag break-on">${t.onBreakNow}</span>` : ''}
+        ` + approvedStaff.map(u => {
+          const att = countAttendance(u);
+          return `
+            <div class="card row">
+              <div>
+                <strong>${u.name}</strong>
+                <span class="tag">${t[u.dept] || u.dept}</span>
+                ${u.onBreak ? `<span class="tag break-on">${t.onBreakNow}</span>` : ''}
+                <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+                  ${t.workDays}: <b>${att.work}</b> | ${t.offDays}: <b>${att.off}</b> | ${t.absentDays}: <b>${att.absent}</b>
+                </div>
+              </div>
+              <div style="font-size:13px;">
+                ${t.todayLbl}: <b>${u.todayCompleted || 0}</b> (${t.totalLbl}: <b>${u.totalCompleted ?? u.todayCompleted ?? 0}</b>) |
+                ${t.breakLbl}: <b>${fmtMins(getLiveBreakMins(u))}</b> |
+                ${t.otLbl}: <b>${fmtMins(u.todayOvertimeMins || 0)}</b> (${t.totalLbl}: <b>${fmtMins(u.totalOvertimeMins ?? u.todayOvertimeMins ?? 0)}</b>)
+              </div>
             </div>
-            <div style="font-size:13px;">
-              ${t.todayLbl}: <b>${u.todayCompleted || 0}</b> (${t.totalLbl}: <b>${u.totalCompleted ?? u.todayCompleted ?? 0}</b>) |
-              ${t.breakLbl}: <b>${fmtMins(getLiveBreakMins(u))}</b> |
-              ${t.otLbl}: <b>${fmtMins(u.todayOvertimeMins || 0)}</b> (${t.totalLbl}: <b>${fmtMins(u.totalOvertimeMins ?? u.todayOvertimeMins ?? 0)}</b>)
+          `;
+        }).join('');
+      }
+
+      if (state.tab === 'attendance') {
+        const targetStaff = role === 'staff' ? [state.profile] : approvedStaff;
+        html += `
+          <form class="card" onsubmit="recordAttendance(event)">
+            <div style="font-weight:800;margin-bottom:10px;">${t.attendanceTitle}</div>
+            <div class="grid-3">
+              ${role !== 'staff' ? `
+                <select class="form-select" name="staffUid" required>
+                  ${approvedStaff.map(u => `<option value="${u.uid}">${u.name}</option>`).join('')}
+                </select>
+              ` : ''}
+              <input type="date" name="date" value="${state.attendanceDate}" onchange="setAttendanceDate(this.value)" required />
+              <select class="form-select" name="type">
+                <option value="work">${t.dayType.work}</option>
+                <option value="off">${t.dayType.off}</option>
+                <option value="absent">${t.dayType.absent}</option>
+              </select>
             </div>
-          </div>
-        `).join('');
+            <input name="note" placeholder="${t.notePlaceholder}" style="margin-top:9px;" />
+            <button class="btn btn-sage" style="width:100%;margin-top:10px;" type="submit">${t.recordBtn}</button>
+          </form>
+        ` + targetStaff.map(u => {
+          const att = countAttendance(u);
+          const logs = (u.attendanceLogs || []).slice(0, 10);
+          return `
+            <div class="card">
+              <div class="row">
+                <div><strong>${u.name}</strong> <span class="tag">${t[u.dept] || u.dept}</span></div>
+                <div style="font-size:12px;">
+                  <span class="tag day-work">${t.workDays}: ${att.work}</span>
+                  <span class="tag day-off">${t.offDays}: ${att.off}</span>
+                  <span class="tag day-absent">${t.absentDays}: ${att.absent}</span>
+                </div>
+              </div>
+              <div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap;">
+                ${logs.map(l => `<span class="tag day-${l.type}">${l.date} • ${t.dayType[l.type]}${l.note ? ` (${l.note})` : ''}</span>`).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
       }
 
       if (state.tab === 'archives' && role !== 'staff') {
@@ -894,10 +975,17 @@
               <div class="kpi"><div class="kpi-label">${t.totalBreak}</div><div class="kpi-val">${fmtMins(selectedReport.totalBreakMins || 0)}</div></div>
               <div class="kpi"><div class="kpi-label">${t.totalOT}</div><div class="kpi-val">${fmtMins(selectedReport.totalOvertimeMins || 0)}</div></div>
             </div>
+            <div class="actions" style="margin-top:0;margin-bottom:12px;">
+              <button class="btn btn-gold" onclick="copyArchiveReport('${selectedReport.date}')">${t.copyReport}</button>
+              <button class="btn btn-soft" onclick="exportArchiveCsv('${selectedReport.date}')">${t.exportCsv}</button>
+            </div>
           ` + (selectedReport.staff || []).map(s => `
             <div class="card">
               <div class="row">
-                <div><strong>${s.name}</strong> <span class="tag">${t[s.dept] || s.dept}</span></div>
+                <div>
+                  <strong>${s.name}</strong> <span class="tag">${t[s.dept] || s.dept}</span>
+                  ${s.dayStatus ? `<span class="tag day-${s.dayStatus}">${t.dayType[s.dayStatus] || s.dayStatus}</span>` : ''}
+                </div>
                 <div style="font-size:13px;">
                   ${t.todayDoneLbl}: <b>${s.completed || 0}</b> |
                   ${t.breakLbl}: <b>${fmtMins(s.breakMins || 0)}</b> |
@@ -932,13 +1020,17 @@
       }
 
       if (state.tab === 'schedule') {
+        const todayKey = getDayKey();
         if (role !== 'staff') {
           html += `
             <form class="card" onsubmit="addBooking(event)">
               <div style="font-weight:800;margin-bottom:10px;">${t.addBooking}</div>
               <div class="grid-2">
                 <select class="form-select" name="staffUid" required>
-                  ${approvedStaff.map(u => `<option value="${u.uid}">${u.name} (${t[u.dept] || ''})</option>`).join('')}
+                  ${approvedStaff.map(u => {
+                    const isOff = (u.attendanceLogs || []).some(x => x.date === todayKey && x.type === 'off');
+                    return `<option value="${u.uid}">${u.name} (${t[u.dept] || ''})${isOff ? ' • OFF' : ''}</option>`;
+                  }).join('')}
                 </select>
                 <select class="form-select" name="dept">
                   <option value="nails">${t.nails}</option>
@@ -1006,7 +1098,11 @@
                   <button class="btn btn-sage" onclick="setApptState(${a.id},'start')">${t.start}</button>
                   <button class="btn btn-gold" onclick="setApptState(${a.id},'finish')">${t.finish}</button>
                 </div>
-              ` : ''}
+              ` : `
+                <div class="actions">
+                  <button class="btn btn-danger" onclick="deleteBooking(${a.id})">${t.delete}</button>
+                </div>
+              `}
             </div>
           `;
         }).join('') || `<div class="card" style="color:var(--muted);">${t.noBookings}</div>`;
@@ -1028,7 +1124,7 @@
           </div>
           <div class="card">
             <strong>${t.otLogTitle}</strong>
-            ${otLogs.length ? otLogs.map(o => `<div style="font-size:13px;margin-top:6px;">• ${o.at} — ${o.label} (+${t.minShort ? `${o.mins} ${t.minShort}` : o.mins})</div>`).join('') : `<div style="font-size:13px;color:var(--muted);margin-top:6px;">${t.noOTLog}</div>`}
+            ${otLogs.length ? otLogs.map(o => `<div style="font-size:13px;margin-top:6px;">• ${o.at} — ${o.label} (+${t.minsUnit(o.mins)})</div>`).join('') : `<div style="font-size:13px;color:var(--muted);margin-top:6px;">${t.noOTLog}</div>`}
           </div>
         `;
       }
@@ -1062,7 +1158,12 @@
                 <span class="tag">${sh.status === 'bought' ? t.bought : t.open}</span>
               </div>
             </div>
-            ${role !== 'staff' ? `<button class="btn btn-soft" onclick="toggleShortage(${sh.id})">${sh.status === 'bought' ? t.open : t.bought}</button>` : ''}
+            ${role !== 'staff' ? `
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-soft" onclick="toggleShortage(${sh.id})">${sh.status === 'bought' ? t.open : t.bought}</button>
+                <button class="btn btn-danger" onclick="deleteShortage(${sh.id})">${t.delete}</button>
+              </div>
+            ` : ''}
           </div>
         `).join('');
       }
