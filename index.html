@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SORA BEAUTY | سورا بيوتي</title>
   <meta name="theme-color" content="#3C503C" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -20,7 +20,11 @@
       --border: #E4DDD0; --ok: #267352; --warn: #B27618; --busy: #A53838;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-    body { margin: 0; background: var(--cream); color: var(--ink); padding-bottom: 108px; }
+    html, body {
+      margin: 0; background: var(--cream); color: var(--ink); padding-bottom: 108px;
+      overflow-x: hidden; -webkit-text-size-adjust: 100%; touch-action: manipulation;
+    }
+    input, select, textarea, button { font-size: 16px; }
 
     header {
       position: sticky; top: 0; z-index: 30;
@@ -39,10 +43,10 @@
     .brand-sub { font-size: 11px; color: #EADCB9; }
 
     .header-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    select, button, input { font-size: 13px; border-radius: 12px; outline: none; }
+    select, button, input { border-radius: 12px; outline: none; }
     .icon-btn {
       position: relative; background: rgba(255,255,255,0.12); color: #fff;
-      border: 1px solid rgba(200, 169, 110, 0.5); padding: 7px 11px; cursor: pointer;
+      border: 1px solid rgba(200, 169, 110, 0.5); padding: 7px 11px; cursor: pointer; font-size: 13px;
     }
     .badge-dot {
       position: absolute; top: -5px; inset-inline-end: -5px;
@@ -52,7 +56,7 @@
     }
     .lang-btn {
       background: var(--gold); color: #1A1A1A; border: none;
-      font-weight: 800; padding: 8px 12px; cursor: pointer;
+      font-weight: 800; padding: 8px 12px; cursor: pointer; font-size: 13px;
     }
 
     main { max-width: 860px; margin: 18px auto; padding: 0 14px; }
@@ -118,7 +122,7 @@
     }
     .day-times input[type="time"] {
       padding: 6px;
-      font-size: 11px;
+      font-size: 13px;
       border-radius: 9px;
       direction: ltr;
     }
@@ -145,7 +149,7 @@
     .tag.day-off { background: #F4EFE4; color: var(--warn); }
     .tag.day-absent { background: #F9E6E6; color: var(--busy); }
 
-    .btn { border: none; padding: 9px 14px; font-weight: 700; cursor: pointer; }
+    .btn { border: none; padding: 10px 14px; font-weight: 700; cursor: pointer; font-size: 14px; }
     .btn-sage { background: var(--sage); color: #fff; }
     .btn-gold { background: var(--gold); color: #191919; }
     .btn-soft { background: #F1EFE9; color: var(--ink); border: 1px solid var(--border); }
@@ -162,8 +166,32 @@
     .toast {
       position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
       background: var(--sage-dark); color: #fff; border: 1px solid var(--gold);
-      padding: 11px 18px; border-radius: 14px; z-index: 60; display: none; font-size: 13px;
+      padding: 11px 18px; border-radius: 14px; z-index: 90; display: none; font-size: 13px;
     }
+
+    .spinner-ring {
+      width: 22px; height: 22px;
+      border: 3px solid rgba(60, 80, 60, 0.2);
+      border-top-color: var(--sage);
+      border-radius: 50%;
+      animation: soraSpin 0.75s linear infinite;
+      display: inline-block; flex-shrink: 0;
+    }
+    .loading-overlay {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(247, 244, 238, 0.72);
+      backdrop-filter: blur(2px);
+      display: none; align-items: center; justify-content: center;
+    }
+    .loading-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px 22px;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 12px 30px rgba(34, 48, 34, 0.14);
+      font-weight: 700; color: var(--sage-dark); font-size: 14px;
+    }
+    @keyframes soraSpin { to { transform: rotate(360deg); } }
+
     .drawer-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.38);
       z-index: 50; display: none; justify-content: flex-end;
@@ -179,7 +207,7 @@
     }
     nav.bottom button {
       background: transparent; border: none; color: var(--muted);
-      font-weight: 700; padding: 9px 10px; cursor: pointer; flex: 1; white-space: nowrap;
+      font-weight: 700; padding: 9px 10px; cursor: pointer; flex: 1; white-space: nowrap; font-size: 13px;
     }
     nav.bottom button.active {
       color: var(--sage-dark); background: var(--gold-soft);
@@ -189,6 +217,13 @@
 </head>
 <body>
   <div id="toast" class="toast"></div>
+
+  <div id="loadingOverlay" class="loading-overlay" aria-live="polite">
+    <div class="loading-card">
+      <span class="spinner-ring"></span>
+      <span id="loadingText">جاري التحميل...</span>
+    </div>
+  </div>
 
   <div id="notifBackdrop" class="drawer-backdrop" onclick="if(event.target===this)toggleDrawer(false)">
     <div class="drawer">
@@ -325,6 +360,25 @@
       }
     };
     window.state = state;
+
+    let loadingCount = 0;
+    window.setLoading = (active, text = '') => {
+      loadingCount = Math.max(0, loadingCount + (active ? 1 : -1));
+      const el = document.getElementById('loadingOverlay');
+      const txt = document.getElementById('loadingText');
+      if (!el) return;
+      if (txt) txt.textContent = text || (state.lang === 'ar' ? 'جاري التحميل...' : 'Loading...');
+      el.style.display = loadingCount > 0 ? 'flex' : 'none';
+    };
+
+    async function runWithLoader(fn, text = '') {
+      setLoading(true, text);
+      try {
+        return await fn();
+      } finally {
+        setLoading(false);
+      }
+    }
 
     const L = {
       ar: {
@@ -480,7 +534,7 @@
       localStorage.setItem('sora_lang', state.lang);
       render();
     };
-    window.doLogout = () => signOut(auth);
+    window.doLogout = () => runWithLoader(() => signOut(auth), state.lang === 'ar' ? 'جاري الخروج...' : 'Signing out...');
     window.switchAuthMode = () => { state.authMode = state.authMode === 'login' ? 'signup' : 'login'; render(); };
     window.setSignupRole = (role) => { state.signupRole = role === 'staff' ? 'staff' : 'management'; render(); };
     window.setTab = (tabName) => { state.tab = tabName; render(); };
@@ -520,14 +574,16 @@
       toast(state.lang === 'ar' ? 'تم تعميم التوقيت على أيام العمل' : 'Applied hours to working days');
     };
     window.saveWorkSchedule = async () => {
-      const targetUid = state.profile.role === 'staff'
-        ? state.user.uid
-        : (state.scheduleStaffUid || state.usersList.find(u => u.role === 'staff')?.uid || state.user.uid);
-      const scheduleToSave = normalizeSchedule(state.scheduleDraft);
-      await updateDoc(doc(db, 'users', targetUid), { workSchedule: scheduleToSave });
-      if (state.profile?.uid === targetUid) state.profile = { ...state.profile, workSchedule: scheduleToSave };
-      state.usersList = state.usersList.map(u => u.uid === targetUid ? { ...u, workSchedule: scheduleToSave } : u);
-      toast(state.lang === 'ar' ? 'تم حفظ جدول الدوام والتوقيت' : 'Work schedule saved');
+      await runWithLoader(async () => {
+        const targetUid = state.profile.role === 'staff'
+          ? state.user.uid
+          : (state.scheduleStaffUid || state.usersList.find(u => u.role === 'staff')?.uid || state.user.uid);
+        const scheduleToSave = normalizeSchedule(state.scheduleDraft);
+        await updateDoc(doc(db, 'users', targetUid), { workSchedule: scheduleToSave });
+        if (state.profile?.uid === targetUid) state.profile = { ...state.profile, workSchedule: scheduleToSave };
+        state.usersList = state.usersList.map(u => u.uid === targetUid ? { ...u, workSchedule: scheduleToSave } : u);
+        toast(state.lang === 'ar' ? 'تم حفظ جدول الدوام والتوقيت' : 'Work schedule saved');
+      }, state.lang === 'ar' ? 'جاري الحفظ...' : 'Saving...');
     };
 
     let resettingDay = false;
@@ -539,54 +595,56 @@
 
       resettingDay = true;
       try {
-        const staffList = state.usersList.filter(u => u.role === 'staff');
-        const staffSummaries = staffList.map(u => {
-          const todayCompleted = u.todayCompleted ?? 0;
-          const todayBreakMins = Math.round(getLiveBreakMins(u));
-          const todayOvertimeMins = u.todayOvertimeMins ?? 0;
-          const dayAtt = (u.attendanceLogs || []).find(x => x.date === prevKey)?.type || 'unrecorded';
-          return {
-            uid: u.uid, name: u.name, dept: u.dept, dayStatus: dayAtt,
-            completed: todayCompleted, breakMins: todayBreakMins, overtimeMins: todayOvertimeMins,
-            totalCompleted: u.totalCompleted ?? todayCompleted,
-            totalOvertimeMins: u.totalOvertimeMins ?? todayOvertimeMins,
-            breakLogs: u.todayBreakLogs || [], overtimeLogs: u.todayOvertimeLogs || []
-          };
-        });
-
-        const totalCompleted = staffSummaries.reduce((s, x) => s + x.completed, 0);
-        const totalBreakMins = staffSummaries.reduce((s, x) => s + x.breakMins, 0);
-        const totalOvertimeMins = staffSummaries.reduce((s, x) => s + x.overtimeMins, 0);
-
-        await setDoc(doc(db, 'daily_reports', prevKey), {
-          date: prevKey, savedAt: Date.now(), totalCompleted, totalBreakMins, totalOvertimeMins,
-          completedAppointments: state.salon.appointments.filter(a => a.status === 'completed').length,
-          staff: staffSummaries
-        }, { merge: true });
-
-        for (const u of staffList) {
-          await updateDoc(doc(db, 'users', u.uid), {
-            onBreak: false, breakStartedAt: null,
-            todayCompleted: 0, todayBreakMins: 0, todayOvertimeMins: 0,
-            todayBreakLogs: [], todayOvertimeLogs: []
+        await runWithLoader(async () => {
+          const staffList = state.usersList.filter(u => u.role === 'staff');
+          const staffSummaries = staffList.map(u => {
+            const todayCompleted = u.todayCompleted ?? 0;
+            const todayBreakMins = Math.round(getLiveBreakMins(u));
+            const todayOvertimeMins = u.todayOvertimeMins ?? 0;
+            const dayAtt = (u.attendanceLogs || []).find(x => x.date === prevKey)?.type || 'unrecorded';
+            return {
+              uid: u.uid, name: u.name, dept: u.dept, dayStatus: dayAtt,
+              completed: todayCompleted, breakMins: todayBreakMins, overtimeMins: todayOvertimeMins,
+              totalCompleted: u.totalCompleted ?? todayCompleted,
+              totalOvertimeMins: u.totalOvertimeMins ?? todayOvertimeMins,
+              breakLogs: u.todayBreakLogs || [], overtimeLogs: u.todayOvertimeLogs || []
+            };
           });
-        }
 
-        const reportNotif = {
-          id: Date.now(), targetRole: 'management',
-          textAr: L.ar.notifReport(prevKey, totalCompleted, fmtMins(totalBreakMins), fmtMins(totalOvertimeMins)),
-          textEn: L.en.notifReport(prevKey, totalCompleted, fmtMins(totalBreakMins), fmtMins(totalOvertimeMins)),
-          read: false
-        };
+          const totalCompleted = staffSummaries.reduce((s, x) => s + x.completed, 0);
+          const totalBreakMins = staffSummaries.reduce((s, x) => s + x.breakMins, 0);
+          const totalOvertimeMins = staffSummaries.reduce((s, x) => s + x.overtimeMins, 0);
 
-        await updateSalonData({
-          lastResetDay: todayKey,
-          appointments: state.salon.appointments.filter(a => a.status !== 'completed'),
-          notifications: [reportNotif, ...(state.salon.notifications || [])]
-        });
+          await setDoc(doc(db, 'daily_reports', prevKey), {
+            date: prevKey, savedAt: Date.now(), totalCompleted, totalBreakMins, totalOvertimeMins,
+            completedAppointments: state.salon.appointments.filter(a => a.status === 'completed').length,
+            staff: staffSummaries
+          }, { merge: true });
 
-        state.selectedArchiveDate = prevKey;
-        toast(L[state.lang].toastDayArchived(prevKey));
+          for (const u of staffList) {
+            await updateDoc(doc(db, 'users', u.uid), {
+              onBreak: false, breakStartedAt: null,
+              todayCompleted: 0, todayBreakMins: 0, todayOvertimeMins: 0,
+              todayBreakLogs: [], todayOvertimeLogs: []
+            });
+          }
+
+          const reportNotif = {
+            id: Date.now(), targetRole: 'management',
+            textAr: L.ar.notifReport(prevKey, totalCompleted, fmtMins(totalBreakMins), fmtMins(totalOvertimeMins)),
+            textEn: L.en.notifReport(prevKey, totalCompleted, fmtMins(totalBreakMins), fmtMins(totalOvertimeMins)),
+            read: false
+          };
+
+          await updateSalonData({
+            lastResetDay: todayKey,
+            appointments: state.salon.appointments.filter(a => a.status !== 'completed'),
+            notifications: [reportNotif, ...(state.salon.notifications || [])]
+          });
+
+          state.selectedArchiveDate = prevKey;
+          toast(L[state.lang].toastDayArchived(prevKey));
+        }, state.lang === 'ar' ? 'جاري أرشفة اليوم...' : 'Archiving day...');
       } catch (e) {
         console.error(e);
       } finally {
@@ -596,20 +654,22 @@
 
     window.recordAttendance = async (e) => {
       e.preventDefault();
-      const fd = new FormData(e.target);
-      const uid = state.profile.role === 'staff' ? state.user.uid : fd.get('staffUid');
-      const date = (fd.get('date') || state.attendanceDate || getDayKey()).trim();
-      const type = fd.get('type');
-      const note = (fd.get('note') || '').trim();
-      const u = state.usersList.find(x => x.uid === uid) || state.profile;
-      if (!u) return;
+      await runWithLoader(async () => {
+        const fd = new FormData(e.target);
+        const uid = state.profile.role === 'staff' ? state.user.uid : fd.get('staffUid');
+        const date = (fd.get('date') || state.attendanceDate || getDayKey()).trim();
+        const type = fd.get('type');
+        const note = (fd.get('note') || '').trim();
+        const u = state.usersList.find(x => x.uid === uid) || state.profile;
+        if (!u) return;
 
-      const filtered = (u.attendanceLogs || []).filter(x => x.date !== date);
-      const nextLogs = [{ date, type, note, updatedAt: Date.now() }, ...filtered]
-        .sort((a, b) => b.date.localeCompare(a.date));
+        const filtered = (u.attendanceLogs || []).filter(x => x.date !== date);
+        const nextLogs = [{ date, type, note, updatedAt: Date.now() }, ...filtered]
+          .sort((a, b) => b.date.localeCompare(a.date));
 
-      await updateDoc(doc(db, 'users', uid), { attendanceLogs: nextLogs });
-      toast(L[state.lang].toastAttendanceSaved(u.name, date));
+        await updateDoc(doc(db, 'users', uid), { attendanceLogs: nextLogs });
+        toast(L[state.lang].toastAttendanceSaved(u.name, date));
+      }, state.lang === 'ar' ? 'جاري التسجيل...' : 'Saving...');
     };
 
     window.handleAuth = async (e) => {
@@ -618,37 +678,41 @@
       const email = fd.get('email').trim().toLowerCase();
       const pass = fd.get('password');
       try {
-        if (state.authMode === 'login') {
-          await signInWithEmailAndPassword(auth, email, pass);
-        } else {
-          const cred = await createUserWithEmailAndPassword(auth, email, pass);
-          const isOwner = email === OWNER_EMAIL;
-          const requestedRole = isOwner ? 'owner' : (fd.get('accountType') === 'staff' ? 'staff' : 'management');
-          await setDoc(doc(db, 'users', cred.user.uid), {
-            uid: cred.user.uid, name: fd.get('name').trim(), email,
-            dept: requestedRole === 'staff' ? (fd.get('dept') || 'nails') : 'management',
-            role: isOwner ? 'owner' : 'staff', requestedRole,
-            status: isOwner ? 'approved' : 'pending',
-            onBreak: false, breakStartedAt: null,
-            todayCompleted: 0, todayBreakMins: 0, todayOvertimeMins: 0,
-            todayBreakLogs: [], todayOvertimeLogs: [],
-            totalCompleted: 0, totalOvertimeMins: 0, attendanceLogs: [],
-            workSchedule: normalizeSchedule(DEFAULT_WORK_SCHEDULE),
-            createdAt: Date.now()
-          });
-        }
+        await runWithLoader(async () => {
+          if (state.authMode === 'login') {
+            await signInWithEmailAndPassword(auth, email, pass);
+          } else {
+            const cred = await createUserWithEmailAndPassword(auth, email, pass);
+            const isOwner = email === OWNER_EMAIL;
+            const requestedRole = isOwner ? 'owner' : (fd.get('accountType') === 'staff' ? 'staff' : 'management');
+            await setDoc(doc(db, 'users', cred.user.uid), {
+              uid: cred.user.uid, name: fd.get('name').trim(), email,
+              dept: requestedRole === 'staff' ? (fd.get('dept') || 'nails') : 'management',
+              role: isOwner ? 'owner' : 'staff', requestedRole,
+              status: isOwner ? 'approved' : 'pending',
+              onBreak: false, breakStartedAt: null,
+              todayCompleted: 0, todayBreakMins: 0, todayOvertimeMins: 0,
+              todayBreakLogs: [], todayOvertimeLogs: [],
+              totalCompleted: 0, totalOvertimeMins: 0, attendanceLogs: [],
+              workSchedule: normalizeSchedule(DEFAULT_WORK_SCHEDULE),
+              createdAt: Date.now()
+            });
+          }
+        }, state.lang === 'ar' ? 'جاري تسجيل الدخول...' : 'Signing in...');
       } catch (err) {
         toast(err.message);
       }
     };
 
     window.approveUser = async (uid, role) => {
-      await updateDoc(doc(db, 'users', uid), {
-        status: 'approved', role, dept: role === 'staff' ? 'nails' : 'management'
-      });
-      toast(L[state.lang].toastApproved);
+      await runWithLoader(async () => {
+        await updateDoc(doc(db, 'users', uid), {
+          status: 'approved', role, dept: role === 'staff' ? 'nails' : 'management'
+        });
+        toast(L[state.lang].toastApproved);
+      }, state.lang === 'ar' ? 'جاري التفعيل...' : 'Approving...');
     };
-    window.rejectUser = async (uid) => updateDoc(doc(db, 'users', uid), { status: 'rejected' });
+    window.rejectUser = async (uid) => runWithLoader(() => updateDoc(doc(db, 'users', uid), { status: 'rejected' }));
 
     async function updateSalonData(patch) {
       await setDoc(doc(db, 'salon_data', 'main'), { ...state.salon, ...patch }, { merge: true });
@@ -656,138 +720,156 @@
 
     window.saveShiftEnd = async (e) => {
       e.preventDefault();
-      const hour = Number(new FormData(e.target).get('shiftEndHour'));
-      await updateSalonData({ shiftEndHour: hour });
-      toast(L[state.lang].toastShiftSaved(hour));
+      await runWithLoader(async () => {
+        const hour = Number(new FormData(e.target).get('shiftEndHour'));
+        await updateSalonData({ shiftEndHour: hour });
+        toast(L[state.lang].toastShiftSaved(hour));
+      }, state.lang === 'ar' ? 'جاري الحفظ...' : 'Saving...');
     };
 
     window.addBooking = async (e) => {
       e.preventDefault();
-      const fd = new FormData(e.target);
-      const staffUid = fd.get('staffUid');
-      const client = fd.get('client').trim();
-      const service = fd.get('service').trim();
-      const time = fd.get('time');
-      const dept = fd.get('dept') || 'nails';
-      const todayKey = getDayKey();
+      await runWithLoader(async () => {
+        const fd = new FormData(e.target);
+        const staffUid = fd.get('staffUid');
+        const client = fd.get('client').trim();
+        const service = fd.get('service').trim();
+        const time = fd.get('time');
+        const dept = fd.get('dept') || 'nails';
+        const todayKey = getDayKey();
 
-      const appointments = [
-        ...state.salon.appointments,
-        { id: Date.now(), staffUid, dept, client, service, time, ack: false, status: 'pending' }
-      ];
-      const notifications = [{
-        id: Date.now() + 1, targetUid: staffUid,
-        textAr: L.ar.notifNewBooking(time, client, service),
-        textEn: L.en.notifNewBooking(time, client, service),
-        read: false
-      }, ...state.salon.notifications];
+        const appointments = [
+          ...state.salon.appointments,
+          { id: Date.now(), staffUid, dept, client, service, time, ack: false, status: 'pending' }
+        ];
+        const notifications = [{
+          id: Date.now() + 1, targetUid: staffUid,
+          textAr: L.ar.notifNewBooking(time, client, service),
+          textEn: L.en.notifNewBooking(time, client, service),
+          read: false
+        }, ...state.salon.notifications];
 
-      await updateSalonData({ appointments, notifications });
-      e.target.reset();
+        await updateSalonData({ appointments, notifications });
+        e.target.reset();
 
-      const st = state.usersList.find(u => u.uid === staffUid);
-      const isOff = (st?.attendanceLogs || []).some(x => x.date === todayKey && x.type === 'off');
-      toast(isOff ? L[state.lang].offWarning(st.name, todayKey) : L[state.lang].toastBookingSent);
+        const st = state.usersList.find(u => u.uid === staffUid);
+        const isOff = (st?.attendanceLogs || []).some(x => x.date === todayKey && x.type === 'off');
+        toast(isOff ? L[state.lang].offWarning(st.name, todayKey) : L[state.lang].toastBookingSent);
+      }, state.lang === 'ar' ? 'جاري إضافة الموعد...' : 'Adding booking...');
     };
 
     window.deleteBooking = async (id) => {
-      const appointments = state.salon.appointments.filter(a => a.id !== id);
-      await updateSalonData({ appointments });
-      toast(L[state.lang].toastDeleted);
+      await runWithLoader(async () => {
+        const appointments = state.salon.appointments.filter(a => a.id !== id);
+        await updateSalonData({ appointments });
+        toast(L[state.lang].toastDeleted);
+      }, state.lang === 'ar' ? 'جاري الحذف...' : 'Deleting...');
     };
 
     window.setApptState = async (id, action) => {
-      let completedInc = 0, overtimeInc = 0, targetUid = null, apptLabel = '';
-      const shiftEnd = Number(state.salon.shiftEndHour || 21);
+      await runWithLoader(async () => {
+        let completedInc = 0, overtimeInc = 0, targetUid = null, apptLabel = '';
+        const shiftEnd = Number(state.salon.shiftEndHour || 21);
 
-      const appointments = state.salon.appointments.map(a => {
-        if (a.id !== id) return a;
-        if (action === 'ack') return { ...a, ack: true };
-        if (action === 'start') return { ...a, ack: true, status: 'in_progress' };
-        if (action === 'finish' && a.status !== 'completed') {
-          completedInc = 1; targetUid = a.staffUid; apptLabel = `${a.client} - ${a.service}`;
-          const now = new Date();
-          if (now.getHours() >= shiftEnd) overtimeInc = (now.getHours() - shiftEnd) * 60 + now.getMinutes();
-          return { ...a, status: 'completed' };
+        const appointments = state.salon.appointments.map(a => {
+          if (a.id !== id) return a;
+          if (action === 'ack') return { ...a, ack: true };
+          if (action === 'start') return { ...a, ack: true, status: 'in_progress' };
+          if (action === 'finish' && a.status !== 'completed') {
+            completedInc = 1; targetUid = a.staffUid; apptLabel = `${a.client} - ${a.service}`;
+            const now = new Date();
+            if (now.getHours() >= shiftEnd) overtimeInc = (now.getHours() - shiftEnd) * 60 + now.getMinutes();
+            return { ...a, status: 'completed' };
+          }
+          return a;
+        });
+
+        await updateSalonData({ appointments });
+
+        if (completedInc && targetUid) {
+          const st = state.usersList.find(u => u.uid === targetUid) || (state.profile?.uid === targetUid ? state.profile : null);
+          if (st) {
+            const otLog = overtimeInc > 0
+              ? [{ id: Date.now(), label: apptLabel, mins: overtimeInc, at: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) }]
+              : [];
+            await updateDoc(doc(db, 'users', targetUid), {
+              todayCompleted: (st.todayCompleted || 0) + 1,
+              totalCompleted: (st.totalCompleted || 0) + 1,
+              todayOvertimeMins: (st.todayOvertimeMins || 0) + overtimeInc,
+              totalOvertimeMins: (st.totalOvertimeMins || 0) + overtimeInc,
+              todayOvertimeLogs: [...otLog, ...(st.todayOvertimeLogs || [])]
+            });
+          }
         }
-        return a;
-      });
-
-      await updateSalonData({ appointments });
-
-      if (completedInc && targetUid) {
-        const st = state.usersList.find(u => u.uid === targetUid) || (state.profile?.uid === targetUid ? state.profile : null);
-        if (st) {
-          const otLog = overtimeInc > 0
-            ? [{ id: Date.now(), label: apptLabel, mins: overtimeInc, at: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) }]
-            : [];
-          await updateDoc(doc(db, 'users', targetUid), {
-            todayCompleted: (st.todayCompleted || 0) + 1,
-            totalCompleted: (st.totalCompleted || 0) + 1,
-            todayOvertimeMins: (st.todayOvertimeMins || 0) + overtimeInc,
-            totalOvertimeMins: (st.totalOvertimeMins || 0) + overtimeInc,
-            todayOvertimeLogs: [...otLog, ...(st.todayOvertimeLogs || [])]
-          });
-        }
-      }
+      }, state.lang === 'ar' ? 'جاري التحديث...' : 'Updating...');
     };
 
     window.toggleBreak = async (uid) => {
-      const u = state.usersList.find(x => x.uid === uid) || state.profile;
-      if (!u) return;
-      const now = Date.now();
-      if (!u.onBreak) {
-        await updateDoc(doc(db, 'users', uid), { onBreak: true, breakStartedAt: now });
-        toast(L[state.lang].toastBreakStart);
-      } else {
-        const mins = u.breakStartedAt ? Math.max(1, Math.round((now - u.breakStartedAt) / 60000)) : 0;
-        const log = [{ id: now, mins, at: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) }];
-        await updateDoc(doc(db, 'users', uid), {
-          onBreak: false, breakStartedAt: null,
-          todayBreakMins: (u.todayBreakMins || 0) + mins,
-          todayBreakLogs: [...log, ...(u.todayBreakLogs || [])]
-        });
-        toast(L[state.lang].toastBreakEnd(mins));
-      }
+      await runWithLoader(async () => {
+        const u = state.usersList.find(x => x.uid === uid) || state.profile;
+        if (!u) return;
+        const now = Date.now();
+        if (!u.onBreak) {
+          await updateDoc(doc(db, 'users', uid), { onBreak: true, breakStartedAt: now });
+          toast(L[state.lang].toastBreakStart);
+        } else {
+          const mins = u.breakStartedAt ? Math.max(1, Math.round((now - u.breakStartedAt) / 60000)) : 0;
+          const log = [{ id: now, mins, at: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) }];
+          await updateDoc(doc(db, 'users', uid), {
+            onBreak: false, breakStartedAt: null,
+            todayBreakMins: (u.todayBreakMins || 0) + mins,
+            todayBreakLogs: [...log, ...(u.todayBreakLogs || [])]
+          });
+          toast(L[state.lang].toastBreakEnd(mins));
+        }
+      }, state.lang === 'ar' ? 'جاري التحديث...' : 'Updating...');
     };
 
     window.addManualOvertime = async (e) => {
       e.preventDefault();
-      const fd = new FormData(e.target);
-      const uid = fd.get('staffUid');
-      const mins = Math.max(1, Number(fd.get('mins')));
-      const note = fd.get('note').trim() || L[state.lang].manualTag;
-      const u = state.usersList.find(x => x.uid === uid);
-      if (!u) return;
-      await updateDoc(doc(db, 'users', uid), {
-        todayOvertimeMins: (u.todayOvertimeMins || 0) + mins,
-        totalOvertimeMins: (u.totalOvertimeMins || 0) + mins,
-        todayOvertimeLogs: [{ id: Date.now(), label: note, mins, at: L[state.lang].manualTag }, ...(u.todayOvertimeLogs || [])]
-      });
-      e.target.reset();
-      toast(L[state.lang].toastOTAdded(mins));
+      await runWithLoader(async () => {
+        const fd = new FormData(e.target);
+        const uid = fd.get('staffUid');
+        const mins = Math.max(1, Number(fd.get('mins')));
+        const note = fd.get('note').trim() || L[state.lang].manualTag;
+        const u = state.usersList.find(x => x.uid === uid);
+        if (!u) return;
+        await updateDoc(doc(db, 'users', uid), {
+          todayOvertimeMins: (u.todayOvertimeMins || 0) + mins,
+          totalOvertimeMins: (u.totalOvertimeMins || 0) + mins,
+          todayOvertimeLogs: [{ id: Date.now(), label: note, mins, at: L[state.lang].manualTag }, ...(u.todayOvertimeLogs || [])]
+        });
+        e.target.reset();
+        toast(L[state.lang].toastOTAdded(mins));
+      }, state.lang === 'ar' ? 'جاري التسجيل...' : 'Recording...');
     };
 
     window.addShortage = async (e) => {
       e.preventDefault();
-      const fd = new FormData(e.target);
-      const shortages = [{
-        id: Date.now(), dept: fd.get('dept'), item: fd.get('item').trim(),
-        qty: fd.get('qty').trim() || '1', urgent: fd.get('urgent') === 'on', status: 'open'
-      }, ...state.salon.shortages];
-      await updateSalonData({ shortages });
-      e.target.reset();
+      await runWithLoader(async () => {
+        const fd = new FormData(e.target);
+        const shortages = [{
+          id: Date.now(), dept: fd.get('dept'), item: fd.get('item').trim(),
+          qty: fd.get('qty').trim() || '1', urgent: fd.get('urgent') === 'on', status: 'open'
+        }, ...state.salon.shortages];
+        await updateSalonData({ shortages });
+        e.target.reset();
+      }, state.lang === 'ar' ? 'جاري الإضافة...' : 'Saving...');
     };
 
     window.toggleShortage = async (id) => {
-      const shortages = state.salon.shortages.map(s => s.id === id ? { ...s, status: s.status === 'open' ? 'bought' : 'open' } : s);
-      await updateSalonData({ shortages });
+      await runWithLoader(async () => {
+        const shortages = state.salon.shortages.map(s => s.id === id ? { ...s, status: s.status === 'open' ? 'bought' : 'open' } : s);
+        await updateSalonData({ shortages });
+      }, state.lang === 'ar' ? 'جاري التحديث...' : 'Updating...');
     };
 
     window.deleteShortage = async (id) => {
-      const shortages = state.salon.shortages.filter(s => s.id !== id);
-      await updateSalonData({ shortages });
-      toast(L[state.lang].toastDeleted);
+      await runWithLoader(async () => {
+        const shortages = state.salon.shortages.filter(s => s.id !== id);
+        await updateSalonData({ shortages });
+        toast(L[state.lang].toastDeleted);
+      }, state.lang === 'ar' ? 'جاري الحذف...' : 'Deleting...');
     };
 
     window.copyArchiveReport = async (date) => {
@@ -830,15 +912,17 @@
         ? visibleNotifs.map(n => `<div class="card">${state.lang === 'ar' ? n.textAr : n.textEn}</div>`).join('')
         : `<div class="card">${t.noNotifs}</div>`;
     };
-    window.clearNotifs = () => updateSalonData({ notifications: [] });
+    window.clearNotifs = () => runWithLoader(() => updateSalonData({ notifications: [] }));
 
     let unsubProfile = null, unsubUsers = null, unsubSalon = null, unsubReports = null;
+    let initialAuthLoaderActive = false;
 
     function cleanupListeners() {
       if (unsubProfile) { unsubProfile(); unsubProfile = null; }
       if (unsubUsers) { unsubUsers(); unsubUsers = null; }
       if (unsubSalon) { unsubSalon(); unsubSalon = null; }
       if (unsubReports) { unsubReports(); unsubReports = null; }
+      if (initialAuthLoaderActive) { setLoading(false); initialAuthLoaderActive = false; }
     }
 
     onAuthStateChanged(auth, async (user) => {
@@ -848,6 +932,9 @@
       state.usersList = [];
       state.dailyReports = [];
       if (!user) { render(); return; }
+
+      setLoading(true, state.lang === 'ar' ? 'جاري تحميل البيانات...' : 'Loading data...');
+      initialAuthLoaderActive = true;
 
       const userRef = doc(db, 'users', user.uid);
       try {
@@ -870,6 +957,7 @@
 
       unsubProfile = onSnapshot(userRef, (docSnap) => {
         state.profile = docSnap.data() || null;
+        if (initialAuthLoaderActive) { setLoading(false); initialAuthLoaderActive = false; }
         if (state.profile?.status === 'approved') {
           const role = state.profile.role;
           const isMgmt = role === 'owner' || role === 'management';
@@ -910,6 +998,7 @@
         render();
       }, (err) => {
         console.error('profile listener:', err);
+        if (initialAuthLoaderActive) { setLoading(false); initialAuthLoaderActive = false; }
         render();
       });
     });
