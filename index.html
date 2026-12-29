@@ -67,9 +67,11 @@
       width: 100%; padding: 11px 13px; border: 1px solid var(--border);
       background: #FAF8F4; color: var(--ink);
     }
-    input[type="date"] {
+    input[type="date"], input[data-date-en="true"] {
       direction: ltr;
-      text-align: start;
+      unicode-bidi: isolate;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
     }
 
     .card {
@@ -81,6 +83,45 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     @media (max-width: 620px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .schedule-days {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .day-card {
+      border: 1px solid var(--border);
+      background: #FAF8F4;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .day-card.is-off {
+      background: var(--gold-soft);
+      border-color: rgba(200, 169, 110, 0.7);
+    }
+    .day-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .day-times {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    .day-times input[type="time"] {
+      padding: 6px;
+      font-size: 11px;
+      border-radius: 9px;
+      direction: ltr;
+    }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .kpi {
@@ -226,6 +267,40 @@
       return `${y}-${m}-${day}`;
     };
 
+    const WEEK_DAYS = [
+      { key: 'mon', ar: 'الاثنين', en: 'Mon' },
+      { key: 'tue', ar: 'الثلاثاء', en: 'Tue' },
+      { key: 'wed', ar: 'الأربعاء', en: 'Wed' },
+      { key: 'thu', ar: 'الخميس', en: 'Thu' },
+      { key: 'fri', ar: 'الجمعة', en: 'Fri' },
+      { key: 'sat', ar: 'السبت', en: 'Sat' },
+      { key: 'sun', ar: 'الأحد', en: 'Sun' }
+    ];
+
+    const DEFAULT_WORK_SCHEDULE = {
+      mon: { working: true,  start: '13:00', end: '22:00' },
+      tue: { working: true,  start: '13:00', end: '22:00' },
+      wed: { working: true,  start: '13:00', end: '22:00' },
+      thu: { working: true,  start: '13:00', end: '22:00' },
+      fri: { working: true,  start: '13:00', end: '22:00' },
+      sat: { working: true,  start: '13:00', end: '22:00' },
+      sun: { working: false, start: '13:00', end: '22:00' }
+    };
+
+    function normalizeSchedule(raw = {}) {
+      const out = {};
+      for (const d of WEEK_DAYS) {
+        const base = DEFAULT_WORK_SCHEDULE[d.key];
+        const item = raw?.[d.key] || {};
+        out[d.key] = {
+          working: typeof item.working === 'boolean' ? item.working : base.working,
+          start: item.start || base.start,
+          end: item.end || base.end
+        };
+      }
+      return out;
+    }
+
     let state = {
       lang: localStorage.getItem('sora_lang') === 'en' ? 'en' : 'ar',
       authMode: 'login',
@@ -237,6 +312,8 @@
       searchQuery: '',
       selectedArchiveDate: '',
       attendanceDate: getDayKey(),
+      scheduleStaffUid: null,
+      scheduleDraft: normalizeSchedule(),
       usersList: [],
       dailyReports: [],
       salon: {
@@ -412,6 +489,47 @@
     window.setArchiveDate = (d) => { state.selectedArchiveDate = d; render(); };
     window.setAttendanceDate = (d) => { state.attendanceDate = d || getDayKey(); render(); };
 
+    window.selectScheduleStaff = (uid) => {
+      state.scheduleStaffUid = uid;
+      const u = state.usersList.find(x => x.uid === uid) || state.profile;
+      state.scheduleDraft = normalizeSchedule(u?.workSchedule);
+      render();
+    };
+    window.applyDefaultSalonSchedule = () => {
+      state.scheduleDraft = normalizeSchedule(DEFAULT_WORK_SCHEDULE);
+      render();
+      toast(state.lang === 'ar' ? 'تم ضبط الاثنين–السبت (1 م – 10 م) والأحد أوف' : 'Set Mon–Sat (1 PM–10 PM) & Sun Off');
+    };
+    window.toggleScheduleDay = (dayKey) => {
+      const cur = state.scheduleDraft[dayKey] || DEFAULT_WORK_SCHEDULE[dayKey];
+      state.scheduleDraft[dayKey] = { ...cur, working: !cur.working };
+      render();
+    };
+    window.updateScheduleTime = (dayKey, field, val) => {
+      const cur = state.scheduleDraft[dayKey] || DEFAULT_WORK_SCHEDULE[dayKey];
+      state.scheduleDraft[dayKey] = { ...cur, [field]: val };
+    };
+    window.applyTimeToAllWorking = (start, end) => {
+      for (const d of WEEK_DAYS) {
+        if (state.scheduleDraft[d.key]?.working) {
+          state.scheduleDraft[d.key].start = start || '13:00';
+          state.scheduleDraft[d.key].end = end || '22:00';
+        }
+      }
+      render();
+      toast(state.lang === 'ar' ? 'تم تعميم التوقيت على أيام العمل' : 'Applied hours to working days');
+    };
+    window.saveWorkSchedule = async () => {
+      const targetUid = state.profile.role === 'staff'
+        ? state.user.uid
+        : (state.scheduleStaffUid || state.usersList.find(u => u.role === 'staff')?.uid || state.user.uid);
+      const scheduleToSave = normalizeSchedule(state.scheduleDraft);
+      await updateDoc(doc(db, 'users', targetUid), { workSchedule: scheduleToSave });
+      if (state.profile?.uid === targetUid) state.profile = { ...state.profile, workSchedule: scheduleToSave };
+      state.usersList = state.usersList.map(u => u.uid === targetUid ? { ...u, workSchedule: scheduleToSave } : u);
+      toast(state.lang === 'ar' ? 'تم حفظ جدول الدوام والتوقيت' : 'Work schedule saved');
+    };
+
     let resettingDay = false;
     async function checkAndArchiveDay() {
       if (resettingDay || !state.user || state.profile?.role === 'staff') return;
@@ -480,7 +598,7 @@
       e.preventDefault();
       const fd = new FormData(e.target);
       const uid = state.profile.role === 'staff' ? state.user.uid : fd.get('staffUid');
-      const date = fd.get('date') || state.attendanceDate || getDayKey();
+      const date = (fd.get('date') || state.attendanceDate || getDayKey()).trim();
       const type = fd.get('type');
       const note = (fd.get('note') || '').trim();
       const u = state.usersList.find(x => x.uid === uid) || state.profile;
@@ -515,6 +633,7 @@
             todayCompleted: 0, todayBreakMins: 0, todayOvertimeMins: 0,
             todayBreakLogs: [], todayOvertimeLogs: [],
             totalCompleted: 0, totalOvertimeMins: 0, attendanceLogs: [],
+            workSchedule: normalizeSchedule(DEFAULT_WORK_SCHEDULE),
             createdAt: Date.now()
           });
         }
@@ -600,7 +719,7 @@
         const st = state.usersList.find(u => u.uid === targetUid) || (state.profile?.uid === targetUid ? state.profile : null);
         if (st) {
           const otLog = overtimeInc > 0
-            ? [{ id: Date.now(), label: apptLabel, mins: overtimeInc, at: new Date().toLocaleTimeString(state.lang === 'ar' ? 'ar-SA' : 'en-US', { hour: '2-digit', minute: '2-digit' }) }]
+            ? [{ id: Date.now(), label: apptLabel, mins: overtimeInc, at: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) }]
             : [];
           await updateDoc(doc(db, 'users', targetUid), {
             todayCompleted: (st.todayCompleted || 0) + 1,
@@ -622,7 +741,7 @@
         toast(L[state.lang].toastBreakStart);
       } else {
         const mins = u.breakStartedAt ? Math.max(1, Math.round((now - u.breakStartedAt) / 60000)) : 0;
-        const log = [{ id: now, mins, at: new Date().toLocaleTimeString(state.lang === 'ar' ? 'ar-SA' : 'en-US', { hour: '2-digit', minute: '2-digit' }) }];
+        const log = [{ id: now, mins, at: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) }];
         await updateDoc(doc(db, 'users', uid), {
           onBreak: false, breakStartedAt: null,
           todayBreakMins: (u.todayBreakMins || 0) + mins,
@@ -741,6 +860,7 @@
             todayCompleted: 0, todayBreakMins: 0, todayOvertimeMins: 0,
             todayBreakLogs: [], todayOvertimeLogs: [],
             totalCompleted: 0, totalOvertimeMins: 0, attendanceLogs: [],
+            workSchedule: normalizeSchedule(DEFAULT_WORK_SCHEDULE),
             createdAt: Date.now()
           });
         }
@@ -796,6 +916,7 @@
 
     function render() {
       const t = L[state.lang];
+      const isAr = state.lang === 'ar';
       document.documentElement.lang = state.lang;
       document.documentElement.dir = t.dir;
       document.title = t.title;
@@ -943,7 +1064,71 @@
 
       if (state.tab === 'attendance') {
         const targetStaff = role === 'staff' ? [state.profile] : approvedStaff;
+        const activeScheduleUid = role === 'staff'
+          ? state.user.uid
+          : (state.scheduleStaffUid || approvedStaff[0]?.uid || state.user.uid);
+
+        if (!state.scheduleStaffUid) {
+          const u = state.usersList.find(x => x.uid === activeScheduleUid) || state.profile;
+          state.scheduleDraft = normalizeSchedule(u?.workSchedule);
+          state.scheduleStaffUid = activeScheduleUid;
+        }
+        const sched = normalizeSchedule(state.scheduleDraft);
+
         html += `
+          <div class="card">
+            <div class="row" style="margin-bottom:10px;">
+              <div>
+                <div style="font-weight:800;">${isAr ? 'جدول أيام العمل والتوقيت الأسبوعي' : 'Weekly Work Days & Hours'}</div>
+                <div style="font-size:12px;color:var(--muted);">
+                  ${isAr ? 'الافتراضي: الاثنين–السبت (1:00 PM – 10:00 PM) • الأوف: الأحد' : 'Default: Mon–Sat (1:00 PM – 10:00 PM) • Off: Sunday'}
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${role !== 'staff' ? `
+                  <select class="form-select" style="width:170px;padding:7px 10px;" onchange="selectScheduleStaff(this.value)">
+                    ${approvedStaff.map(u => `<option value="${u.uid}" ${u.uid === activeScheduleUid ? 'selected' : ''}>${u.name}</option>`).join('')}
+                  </select>
+                ` : ''}
+                <button class="btn btn-soft" type="button" onclick="applyDefaultSalonSchedule()">
+                  ${isAr ? 'الافتراضي (إثنين–سبت)' : 'Reset Default'}
+                </button>
+              </div>
+            </div>
+
+            <div class="grid-3" style="margin-bottom:8px;">
+              <input id="bulkStart" type="time" dir="ltr" value="13:00" />
+              <input id="bulkEnd" type="time" dir="ltr" value="22:00" />
+              <button class="btn btn-soft" type="button" onclick="applyTimeToAllWorking(document.getElementById('bulkStart').value, document.getElementById('bulkEnd').value)">
+                ${isAr ? 'تعميم الوقت على أيام العمل' : 'Apply to Working Days'}
+              </button>
+            </div>
+
+            <div class="schedule-days">
+              ${WEEK_DAYS.map(d => {
+                const item = sched[d.key];
+                return `
+                  <div class="day-card ${item.working ? '' : 'is-off'}">
+                    <div class="day-card-head">
+                      <span>${isAr ? d.ar : d.en}</span>
+                      <button class="chip ${item.working ? 'active' : ''}" style="padding:3px 8px;font-size:11px;" type="button" onclick="toggleScheduleDay('${d.key}')">
+                        ${item.working ? (isAr ? 'عمل' : 'Work') : (isAr ? 'أوف' : 'Off')}
+                      </button>
+                    </div>
+                    <div class="day-times">
+                      <input type="time" dir="ltr" value="${item.start}" ${item.working ? '' : 'disabled'} onchange="updateScheduleTime('${d.key}','start',this.value)" />
+                      <input type="time" dir="ltr" value="${item.end}" ${item.working ? '' : 'disabled'} onchange="updateScheduleTime('${d.key}','end',this.value)" />
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <button class="btn btn-gold" style="width:100%;margin-top:12px;" type="button" onclick="saveWorkSchedule()">
+              ${isAr ? 'حفظ جدول الدوام' : 'Save Schedule'}
+            </button>
+          </div>
+
           <form class="card" onsubmit="recordAttendance(event)">
             <div style="font-weight:800;margin-bottom:10px;">${t.attendanceTitle}</div>
             <div class="grid-3">
@@ -952,7 +1137,7 @@
                   ${approvedStaff.map(u => `<option value="${u.uid}">${u.name}</option>`).join('')}
                 </select>
               ` : ''}
-              <input type="date" dir="ltr" name="date" value="${state.attendanceDate}" onchange="setAttendanceDate(this.value)" required />
+              <input type="text" data-date-en="true" lang="en" inputmode="numeric" name="date" placeholder="YYYY-MM-DD" value="${state.attendanceDate}" onchange="setAttendanceDate(this.value.trim())" required />
               <select class="form-select" name="type">
                 <option value="work">${t.dayType.work}</option>
                 <option value="off">${t.dayType.off}</option>
@@ -976,7 +1161,7 @@
                 </div>
               </div>
               <div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap;">
-                ${logs.map(l => `<span class="tag day-${l.type}">${l.date} • ${t.dayType[l.type]}${l.note ? ` (${l.note})` : ''}</span>`).join('')}
+                ${logs.map(l => `<span class="tag day-${l.type}"><span dir="ltr">${l.date}</span> • ${t.dayType[l.type]}${l.note ? ` (${l.note})` : ''}</span>`).join('')}
               </div>
             </div>
           `;
@@ -992,8 +1177,8 @@
           <div class="card">
             <div style="font-weight:800;margin-bottom:8px;">${t.archiveSearchTitle}</div>
             <div class="grid-2">
-              <input type="date" dir="ltr" value="${activeDate}" onchange="setArchiveDate(this.value)" />
-              <select class="form-select" onchange="setArchiveDate(this.value)">
+              <input type="text" data-date-en="true" lang="en" inputmode="numeric" placeholder="YYYY-MM-DD" value="${activeDate}" onchange="setArchiveDate(this.value.trim())" />
+              <select class="form-select" dir="ltr" onchange="setArchiveDate(this.value)">
                 <option value="">${t.savedDaysOption(dates.length)}</option>
                 ${dates.map(d => `<option value="${d}" ${d===activeDate?'selected':''}>${d}</option>`).join('')}
               </select>
@@ -1004,7 +1189,7 @@
         if (selectedReport) {
           html += `
             <div class="kpi-grid">
-              <div class="kpi"><div class="kpi-label">${t.reportDate}</div><div class="kpi-val" style="font-size:18px;">${selectedReport.date}</div></div>
+              <div class="kpi"><div class="kpi-label">${t.reportDate}</div><div class="kpi-val" style="font-size:18px;" dir="ltr">${selectedReport.date}</div></div>
               <div class="kpi"><div class="kpi-label">${t.kpiTodayDone}</div><div class="kpi-val">${selectedReport.totalCompleted || 0}</div></div>
               <div class="kpi"><div class="kpi-label">${t.totalBreak}</div><div class="kpi-val">${fmtMins(selectedReport.totalBreakMins || 0)}</div></div>
               <div class="kpi"><div class="kpi-label">${t.totalOT}</div><div class="kpi-val">${fmtMins(selectedReport.totalOvertimeMins || 0)}</div></div>
@@ -1070,7 +1255,7 @@
                   <option value="nails">${t.nails}</option>
                   <option value="hair">${t.hair}</option>
                 </select>
-                <input type="time" name="time" value="15:30" required />
+                <input type="time" dir="ltr" name="time" value="15:30" required />
                 <input name="client" placeholder="${t.client}" required />
               </div>
               <input name="service" placeholder="${t.service}" style="margin-top:9px;" required />
@@ -1123,7 +1308,7 @@
           return `
             <div class="card">
               <div class="row">
-                <div><strong>${a.time}</strong> — ${a.client}<div style="font-size:13px;color:var(--muted);">${a.service}</div></div>
+                <div><strong><span dir="ltr">${a.time}</span></strong> — ${a.client}<div style="font-size:13px;color:var(--muted);">${a.service}</div></div>
                 <div><span class="tag">${st ? st.name : ''}</span> <span class="tag status-${a.status}">${t.status[a.status]}</span></div>
               </div>
               ${role === 'staff' ? `
@@ -1154,11 +1339,11 @@
           </div>
           <div class="card">
             <strong>${t.breakLogTitle}</strong>
-            ${breakLogs.length ? breakLogs.map(b => `<div style="font-size:13px;margin-top:6px;">• ${b.at} — ${t.minsUnit(b.mins)}</div>`).join('') : `<div style="font-size:13px;color:var(--muted);margin-top:6px;">${t.noBreakLog}</div>`}
+            ${breakLogs.length ? breakLogs.map(b => `<div style="font-size:13px;margin-top:6px;">• <span dir="ltr">${b.at}</span> — ${t.minsUnit(b.mins)}</div>`).join('') : `<div style="font-size:13px;color:var(--muted);margin-top:6px;">${t.noBreakLog}</div>`}
           </div>
           <div class="card">
             <strong>${t.otLogTitle}</strong>
-            ${otLogs.length ? otLogs.map(o => `<div style="font-size:13px;margin-top:6px;">• ${o.at} — ${o.label} (+${o.mins}${t.minShort})</div>`).join('') : `<div style="font-size:13px;color:var(--muted);margin-top:6px;">${t.noOTLog}</div>`}
+            ${otLogs.length ? otLogs.map(o => `<div style="font-size:13px;margin-top:6px;">• <span dir="ltr">${o.at}</span> — ${o.label} (+${o.mins}${t.minShort})</div>`).join('') : `<div style="font-size:13px;color:var(--muted);margin-top:6px;">${t.noOTLog}</div>`}
           </div>
         `;
       }
